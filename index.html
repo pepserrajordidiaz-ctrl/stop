@@ -92,10 +92,16 @@ main{animation:fade .7s both}@keyframes fade{from{opacity:0}}
 #card{animation:rise .7s .1s both}#card img{animation:flip .9s .2s both}@keyframes flip{from{transform:perspective(600px) rotateY(-110deg);opacity:0}}
 .team{transition:border-color .3s,box-shadow .3s,opacity .4s,transform .3s}.team.on{transform:translateY(-.4em)}.team .n.pop{animation:pop .8s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.9)}100%{transform:scale(1)}}
 .shake{animation:shake .5s}@keyframes shake{20%,60%{transform:translateX(-.35em)}40%,80%{transform:translateX(.35em)}}
-#game{overflow-x:clip}.player{position:relative}.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;font-weight:400;line-height:1;display:block}.cor,.caca{display:none;position:absolute;pointer-events:none;z-index:2}.fue svg{display:block;width:100%;height:auto}.player .cor{left:-.4em;top:-.65em;font-size:1.75em;transform:rotate(-14deg)}.player .caca{left:-.4em;top:-.6em;font-size:1.7em;transform-origin:50% 100%;animation:caca 1.8s ease-in-out infinite}@keyframes caca{0%,60%,100%{transform:rotate(-10deg)}68%{transform:scale(1.2,.75) rotate(-10deg)}78%{transform:translateY(-.3em) scale(.9,1.15) rotate(8deg)}88%{transform:scale(1.12,.85) rotate(-4deg)}}.rey .cor,.sucio .caca,#podium .cor{display:block}.player.rey{border-color:#ffcf4d;box-shadow:0 0 26px -6px #ffcf4d}#podium .cor{left:0;right:0;top:-1.1em;font-size:1.9em}#podium div{position:relative}#teams:has(.player){row-gap:.9em}#teams .player b{flex:0 1 auto}#teams .player .n{margin-left:auto}#teams:has(.player:nth-child(17)) .player:has(.fue svg) .dot{display:none}#teams:has(.player:nth-child(17)) .fue{width:1.5em;order:-1}#teams:has(.player:nth-child(17)) .player b{margin-right:0}
+#game{overflow-x:clip}.player{position:relative}.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;font-weight:400;line-height:1;display:block}.cor,.caca{display:none;position:absolute;pointer-events:none;z-index:2}.fue svg{display:block;width:100%;height:auto}.player .cor{left:-.4em;top:-.65em;font-size:1.75em;transform:rotate(-14deg)}.player .caca{left:-.4em;top:-.6em;font-size:1.7em;transform-origin:50% 100%;animation:caca 1.8s ease-in-out infinite}@keyframes caca{0%,60%,100%{transform:rotate(-10deg)}68%{transform:scale(1.2,.75) rotate(-10deg)}78%{transform:translateY(-.3em) scale(.9,1.15) rotate(8deg)}88%{transform:scale(1.12,.85) rotate(-4deg)}}.rey .cor,.sucio .caca{display:block}.player.rey{border-color:#ffcf4d;box-shadow:0 0 26px -6px #ffcf4d}#teams:has(.player){row-gap:.9em}#teams .player b{flex:0 1 auto}#teams .player .n{margin-left:auto}#teams:has(.player:nth-child(17)) .player:has(.fue svg) .dot{display:none}#teams:has(.player:nth-child(17)) .fue{width:1.5em;order:-1}#teams:has(.player:nth-child(17)) .player b{margin-right:0}
 .fue{flex:none;width:1.75em}.fue:empty{display:none}.fue svg{transform-origin:50% 100%;animation:llama .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 .35em #ff5a2b)}.fue.sube{animation:pop .8s}@keyframes llama{from{transform:scale(1,.94) skewX(-3deg)}to{transform:scale(.96,1.08) skewX(3deg)}}
 .vuela,.chispa,.onda{position:fixed;z-index:50;pointer-events:none}.vuela{z-index:51;will-change:transform}.chispa{line-height:1;animation:chispa .8s ease-out both}@keyframes chispa{to{transform:translateY(50px) scale(.2) rotate(90deg);opacity:0}}.onda{width:0;height:0;border-radius:50%;box-shadow:0 0 0 3px #ffcf4d;animation:onda .9s ease-out both}@keyframes onda{to{width:320px;height:320px;margin:-160px;opacity:0}}.vuela{filter:drop-shadow(0 0 14px #ffcf4d)}.reina{animation:reina .7s}@keyframes reina{40%{transform:scale(1.09)}}.triste{animation:triste .6s}@keyframes triste{25%{transform:translateX(-.35em) rotate(-1.5deg)}75%{transform:translateX(.35em) rotate(1.5deg)}}
-#podium{display:flex;gap:1.2em;align-items:flex-end;height:min(38vh,15em);margin:1.2em 0}#podium div{flex:1;height:calc(18% + var(--p)*82%);border-radius:.6em .6em 0 0;background:linear-gradient(var(--c),transparent 160%);color:#08110e;padding:.5em;text-align:center;font-weight:600;transform-origin:bottom;animation:grow 1.4s cubic-bezier(.2,.9,.2,1) both;overflow-wrap:anywhere}#podium b{display:block;font-size:1.7em;font-weight:300;line-height:1}@keyframes grow{from{transform:scaleY(0)}}
+#premio,#abajo{display:none}#podium{display:flex;gap:1em;align-items:flex-end;justify-content:center;flex:1 1 0;min-height:11em;max-height:26em;width:min(100%,50em);margin:0 auto}
+.puesto{position:relative;flex:1;min-width:0;max-width:13em;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;visibility:hidden}.puesto b{font-weight:600;font-size:1.25em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.puesto span{color:var(--c);font-size:1.15em;margin-bottom:.3em}.esc{display:block;width:100%;height:max(1.6em,calc((100% - 3.7em)*var(--h)));flex:none;border-radius:.6em .6em 0 0;background:linear-gradient(var(--c),transparent 165%);color:#08110e;font:600 1.9em/1.6 Outfit,sans-serif;text-align:center;transform-origin:bottom}
+.puesto.sale{visibility:visible}.sale .esc{animation:grow 1s cubic-bezier(.2,1.3,.4,1) both}.sale b,.sale span,.sale .cor{animation:cae .7s .55s cubic-bezier(.2,1.5,.4,1) both}@keyframes cae{from{opacity:0;transform:translateY(-1.6em) scale(.5)}}#podium .cor{display:block;position:static;font-size:2.3em}
+[data-phase=end] #stage{grid-template-columns:minmax(0,1fr);text-align:center;align-self:stretch}[data-phase=end] #stage>.host{display:none}[data-phase=end] #game{height:100vh;height:100dvh;padding-bottom:14px;gap:6px}[data-phase=end] #stage{margin:0 auto;min-height:0}[data-phase=end] #game{position:relative;grid-template-rows:minmax(0,1fr);padding-top:max(72px,5.6vw)}[data-phase=end] #top{position:absolute;right:22px;bottom:14px;padding:0;z-index:2}[data-phase=end] #count,[data-phase=end] #mic{display:none}#abajo:has(:nth-child(10)){font-size:.74em!important}[data-phase=end] #garland{opacity:.5}@media(max-width:700px){[data-phase=end] #top [data-full]{display:none}}[data-phase=end] #stage>div{min-height:0;height:100%;display:flex;flex-direction:column;gap:1.4vh;justify-content:center}[data-phase=end] #say{font-size:clamp(28px,4.2vw,120px);min-height:1.1em}[data-phase=end] #say.long{font-size:clamp(24px,3vw,90px)}[data-phase=end] #heard:empty,[data-phase=end] #hint{display:none}[data-phase=end] #ctl{justify-content:center}
+[data-phase=end] #premio{display:flex;gap:.7em;align-items:center;justify-content:center;min-height:3.4em;font-size:1.35em;line-height:1.3}[data-phase=end] #premio:not(:empty){align-self:center;padding:.35em 1.1em;border:1px solid var(--line);border-radius:18px;background:var(--panel)}#premio p{margin:0;max-width:34em;text-align:left;text-wrap:balance}#premio .emo{font-size:2.3em;flex:none}#premio.entra>*{animation:cae .5s cubic-bezier(.2,1.4,.4,1) both}
+[data-phase=end] #abajo:not(:empty){display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;font-size:.85em}.puestin{display:flex;gap:.5em;padding:.25em .8em;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--dim);animation:cae .5s both}.puestin i{font-style:normal;color:var(--c)}.puestin b{font-weight:500;color:var(--ink)}
+@keyframes grow{from{transform:scaleY(0)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="sky" aria-hidden="true"></canvas><div id="flash" aria-hidden="true"></div>
@@ -136,7 +142,7 @@ main{animation:fade .7s both}@keyframes fade{from{opacity:0}}
  <div id="top" class="row"><b id="count"></b><div class="row"><span id="mic"></span><button class="sub" data-full>Pantalla completa</button><button class="sub" id="quit">Terminar</button></div></div>
  <div id="stage"><div class="host"></div><div>
   <div id="say" class="big" aria-live="polite"></div><div id="eq" aria-hidden="true"></div><div id="bar"><i></i></div><div id="clock"><i></i></div><p id="hint"></p><p id="heard"></p>
-  <div id="card" hidden></div><div id="podium" hidden></div>
+  <div id="card" hidden></div><div id="premio" aria-live="polite"></div><div id="podium" hidden></div><div id="abajo"></div>
   <form id="typed" class="row" hidden><input id="ans" placeholder="O escribe la respuesta" autocomplete="off" style="flex:1 1 200px;width:auto"><button>Responder</button></form>
   <div class="row" id="ctl"><button id="ok" class="sub">Darla por buena</button><button id="ko" class="sub">Darla por mala</button><button id="reveal" class="sub">Nadie la sabe</button><button id="next">Siguiente</button><button id="again">Otra partida</button></div>
  </div></div>
@@ -2961,11 +2967,10 @@ function autoNext(r) {
 }
 const next = () => { if (R?.phase === 'done') { mute(); round(); } };
 async function ending() {
-  au.pause(); const r = R = { phase: 'end', out: new Set() }; $('card').hidden = true; $('heard').textContent = G.error || ''; if (G.phone) { draw(); return finalMoviles(); }
-  const top = Math.max(...G.teams.map(t => t.pts)), w = G.teams.filter(t => t.pts === top).map(t => t.name); draw();
-  $('podium').innerHTML = G.teams.map((t, i) => `<div style="--c:${COLORS[i]};--p:${top ? t.pts / top : 0};animation-delay:${i * 250}ms"><b>${t.pts}</b>${esc(t.name)}</div>`).join('');
-  if (top) for (let k = 0; k < 6; k++) setTimeout(() => R === r && burst(COLORS[G.teams.findIndex(t => t.pts === top)], 80), 700 + k * 800);
-  await say(G.error && !G.n ? L('No puedo poner la música.', 'I cannot play the music.') : !G.n ? L('No encuentro el audio de estas canciones.', 'I cannot find audio for these songs.') : top === 0 ? L('Nadie ha puntuado. ¡Revancha!', 'Nobody scored. Rematch!') : w.length > 1 ? L(`¡Empate entre ${w.join(' y ')} con ${top}!`, `${w.join(' and ')} tie with ${top}!`) : L(`¡Ganan ${w[0]} con ${top} ${top === 1 ? 'punto' : 'puntos'}!`, `${w[0]} win with ${top} ${top === 1 ? 'point' : 'points'}!`));
+  au.pause(); const r = R = { phase: 'end', out: new Set() }; $('card').hidden = true; $('hint').textContent = $('premio').innerHTML = $('podium').innerHTML = $('abajo').innerHTML = ''; $('heard').textContent = G.error || ''; if (G.phone) { draw(); return finalMoviles(); }
+  draw();
+  if (!G.n) await say(G.error ? L('No puedo poner la música.', 'I cannot play the music.') : L('No encuentro el audio de estas canciones.', 'I cannot find audio for these songs.'));
+  else await entrega(r, G.teams.map((t, i) => ({ ...t, color: COLORS[i] })).sort((a, b) => b.pts - a.pts));
   if (G && R === r) { micOff(); mic(''); }
 }
 function leave() { if (G?.phone) difundir({ t: 'espera', msg: L('Partida terminada. Espera a la siguiente.', 'Game over. Wait for the next one.') }); $('teams').innerHTML = ''; clearTimeout(R?.tail); clearTimeout(R?.who); R?.clear?.(); G = R = null; document.body.dataset.phase = ''; micOff(); window.speechSynthesis?.cancel(); document.body.classList.remove('talk'); au.pause(); $('game').hidden = true; $('setup').hidden = false; tab('jugar'); drawSetup(); }
@@ -2988,6 +2993,94 @@ $('ktest').onclick = async () => {
   catch (e) { $('ai').textContent = e.status === 401 ? L('La clave no es válida.', 'The key is not valid.') : e.status === 400 && /credit/i.test(e.message) ? L('La cuenta no tiene saldo.', 'The account has no credit.') : e.status === 429 ? L('Demasiadas peticiones o límite de gasto alcanzado.', 'Too many requests or spending limit reached.') : L(`No ha funcionado (${e.status || 'sin conexión'}). Prueba otra vez.`, `It did not work (${e.status || 'no connection'}). Try again.`); aiFails = 0; }
   $('ktest').disabled = false;
 };
+// ---------- Premios y pullas del final ----------
+// De lo que ha hecho cada jugador en la partida (p.hist, una entrada por canción) salen frases con nombre de premio. Sin palabras que supongan si es chico o chica.
+// Cada premio: [emoji, nombre en español, nombre en inglés, frases en español, frases en inglés]. {n} jugador, {x} y {z} números, {t} canción, {y} año dicho, {r} año real.
+const PREMIOS = {
+  fechas: ['📅', 'El cronograma de la sala', 'The human calendar', ['{n} ha clavado el año exacto de {x} canciones. Wikipedia le pide consejo.', '{x} años exactos para {n}. No juega: estuvo en todos los estrenos.'], ['{n} nailed the exact year of {x} songs. Wikipedia calls for advice.', '{x} exact years for {n}. Clearly at every single release party.']],
+  fecha: ['🎯', 'En todo el calendario', 'Bullseye on the calendar', ['{n} ha clavado el año de «{t}»: {r}. Ni quien la compuso se acuerda tan bien.', '«{t}», {r}, dicho por {n} sin pestañear. Que alguien le mire el DNI.'], ['{n} nailed the year of “{t}”: {r}. Not even its composer remembers that well.', '“{t}”, {r}, said {n} without blinking. Somebody check that ID.']],
+  pleno: ['💯', 'Pleno absoluto', 'Clean sweep', ['{n} ha acertado las {x} canciones. O es un genio o es Spotify con patas.'], ['{n} got all {x} songs right. A genius, or Spotify with legs.']],
+  rayo: ['⚡', 'El dedo más rápido', 'Fastest thumb in the room', ['{n} acertó «{t}» en {x} segundos. Shazam aún estaba escuchando.', '{x} segundos tardó {n} en acertar «{t}». Hay microondas más lentos.'], ['{n} got “{t}” in {x} seconds. Shazam was still listening.', '{n} needed {x} seconds for “{t}”. There are slower microwaves.']],
+  solo: ['🦄', 'Rareza de la noche', 'One of a kind', ['Nadie más acertó «{t}». {n}, tenemos que hablar de lo que escuchas en la ducha.', 'Con «{t}» toda la sala miraba al techo menos {n}.'], ['Nobody else got “{t}”. {n}, we need to talk about your shower playlist.', 'On “{t}” the whole room stared at the ceiling, except {n}.']],
+  racha: ['🔥', 'Llamen a los bomberos', 'Call the fire brigade', ['{n} encadenó {x} aciertos seguidos. Que alguien le mire si lleva pinganillo.', '{x} seguidas para {n}. El móvil todavía echa humo.'], ['{n} got {x} in a row. Somebody check for an earpiece.', '{x} in a row for {n}. The phone is still smoking.']],
+  titulos: ['🎤', 'Karaoke con patas', 'Walking karaoke machine', ['{n} ha acertado {x} títulos. En las bodas le quitan el micro.'], ['{n} got {x} titles right. At weddings they hide the mic.']],
+  artistas: ['🕵️', 'Mánager en la sombra', 'Secret talent manager', ['{n} ha reconocido a {x} artistas. Tiene más contactos que la agenda de una discográfica.'], ['{n} recognised {x} artists. More contacts than a record label.']],
+  orden: ['⏳', 'Máquina del tiempo', 'Time machine', ['{x} de {x} en antes o después. {n} tiene el DeLorean en doble fila.'], ['{x} out of {x} on before or after. {n} left the DeLorean double-parked.']],
+  remontada: ['🚀', 'La remontada', 'The comeback', ['{n} iba en la posición {x} y ha acabado en la {z}. Esto lo compra Netflix.'], ['{n} was number {x} and finished number {z}. Netflix wants the rights.']],
+  ladron: ['👑', 'Robacoronas profesional', 'Professional crown thief', ['{n} ha robado la corona {x} veces. La casa real ya ha puesto denuncia.'], ['{n} stole the crown {x} times. The royal family has called the police.']],
+  tercera: ['🎲', 'A la tercera va la vencida', 'Third time lucky', ['{n} acertó «{t}» en el último intento. Eso no es memoria, es fe.'], ['{n} got “{t}” on the very last try. That is not memory, that is faith.']],
+  // Pullas
+  cero: ['💧', 'Menos ritmo que una gotera', 'Less rhythm than a leaky tap', ['{x} canciones y ningún acierto. {n} tiene menos oído que una tostadora.', 'Cero de {x}. A {n} le ponen el Cumpleaños feliz y pide una pista.'], ['{x} songs, zero right. {n} has less of an ear than a toaster.', 'Zero out of {x}. Play Happy Birthday and {n} asks for a hint.']],
+  lejos: ['🦖', 'Se ha dormido en el museo', 'Lost in the museum', ['{n} dijo {y} para «{t}», que es de {r}. Por {x} años de nada.', '«{t}» es de {r} y {n} dijo {y}. Tiene el reloj parado y el calendario también.'], ['{n} said {y} for “{t}”, which is from {r}. Only {x} years off.', '“{t}” is from {r} and {n} said {y}. The clock stopped, and so did the calendar.']],
+  mudo: ['✈️', 'Modo avión', 'Airplane mode', ['{n} dejó {x} canciones sin contestar. Hay contestadores automáticos con más conversación.', '{x} canciones en blanco. {n} ha venido por los canapés.'], ['{n} left {x} songs blank. Answering machines have more to say.', '{x} songs without an answer. {n} came for the snacks.']],
+  moneda: ['🪙', 'Peor que una moneda', 'Worse than a coin', ['{n} ha fallado {x} de {x} en antes o después, con dos opciones. Una moneda al aire lo hace mejor y no bebe.'], ['{n} missed {x} out of {x} on before or after, with two options. A coin does better and drinks less.']],
+  tortuga: ['🐢', 'Llega con la canción acabada', 'Fashionably late', ['{n} tarda {x} segundos de media en acertar. Cuando contesta, la canción ya es un clásico.'], ['{n} takes {x} seconds on average. By then the song is already a classic.']],
+  caca: ['💩', 'Contrato fijo con la caca', 'Married to the poop', ['{n} ha acabado {x} canciones con la caca encima. Ya le toca pagarle alquiler.'], ['{n} wore the poop for {x} songs. It should start paying rent.']],
+  metralleta: ['🙈', 'Disparar a todo lo que suena', 'Spray and pray', ['{n} ha gastado {x} intentos fallidos. Hasta el corrector del móvil se ha rendido.'], ['{n} burned {x} wrong tries. Even autocorrect gave up.']]
+};
+// Para quien no tenga nada propio que contar.
+const PULLAS = [
+  ['{n} tiene menos ritmo que una gotera.', '{n} has less rhythm than a leaky tap.'],
+  ['{n} tiene menos oído que un botijo.', '{n} has less of an ear than a teapot.'],
+  ['{n} va más tarde que un villancico en agosto.', '{n} is as on time as a carol in August.'],
+  ['{n} está más fuera de lugar que un reguetón en misa.', '{n} is more out of place than techno in church.'],
+  ['{n} tiene más silencios que un disco sin estrenar.', '{n} has more silence than a blank record.'],
+  ['{n} desafina hasta escribiendo.', '{n} is out of tune even when typing.'],
+  ['{n} se sabe todas las canciones, pero por dentro.', '{n} knows every song, deep down inside.'],
+  ['{n} tiene menos swing que una lavadora calzada.', '{n} has less swing than a washing machine.'],
+  ['A {n} le das una pandereta y pide el manual.', 'Give {n} a tambourine and you get asked for the manual.'],
+  ['{n} escucha la radio y solo recuerda los anuncios.', '{n} listens to the radio and only remembers the ads.'],
+  ['{n} tiene la memoria musical de un pez en un spa.', '{n} has the musical memory of a goldfish at a spa.'],
+  ['{n} ha venido a participar. Y a picar algo.', '{n} came to take part. And to eat.'],
+  ['{n} baila bien, dice. De acertar no dijo nada.', '{n} claims to dance well. Never said a word about answering.'],
+  ['{n} lleva el compás del microondas.', '{n} keeps time with the microwave.'],
+  ['Si esto fuera de adivinar anuncios, {n} arrasaba.', 'If this were about guessing adverts, {n} would have crushed it.']
+];
+const BUENAS = ['fechas', 'fecha', 'pleno', 'rayo', 'solo', 'racha', 'titulos', 'artistas', 'orden', 'remontada', 'ladron', 'tercera'];
+
+// Todo lo que se puede decir de un jugador. `peso` ordena de más a menos llamativo.
+function meritos(p, todos) {
+  const h = p.hist || [], o = [], pon = (id, peso, d = {}) => o.push({ id, peso, d }), de = k => h.filter(x => x.kind === k), bien = h.filter(x => x.pts), max = (l, f) => l.reduce((a, b) => !a || f(b) > f(a) ? b : a, null);
+  if (!h.length) return o;
+  const clava = h.filter(x => x.exacto), pos = q => todos.findIndex(x => x.pts === q.pts) + 1;
+  if (clava.length > 1) pon('fechas', 90 + clava.length * 3, { x: clava.length }); else if (clava[0]) pon('fecha', 72, { t: clava[0].t, r: clava[0].y });
+  if (h.length > 2 && bien.length === h.length) pon('pleno', 100, { x: h.length });
+  const rapida = max(bien.filter(x => ['titulo', 'artista'].includes(x.kind)), x => -x.sec); if (rapida && rapida.sec < 8) pon('rayo', 88 - rapida.sec * 3, { t: rapida.t, x: rapida.sec });
+  const sola = h.find(x => x.solo); if (sola && todos.length > 2) pon('solo', 70 + Math.min(15, todos.length), { t: sola.t });
+  let r = 0, mejor = 0; for (const x of h) mejor = Math.max(mejor, r = x.pts ? r + 1 : 0); if (mejor > 2) pon('racha', 62 + mejor * 4, { x: mejor });
+  for (const [k, id] of [['titulo', 'titulos'], ['artista', 'artistas']]) { const n = de(k).filter(x => x.pts).length; if (n > 2) pon(id, 55 + n * 3, { x: n }); }
+  const lin = de('linea'), linOk = lin.filter(x => x.pts).length, linDicho = lin.filter(x => x.dicho); if (lin.length > 1 && linOk === lin.length) pon('orden', 60 + linOk * 4, { x: linOk });
+  const peor = Math.max(...h.slice(0, -1).map(x => x.pos), 0); if (peor - pos(p) > 2) pon('remontada', 66 + (peor - pos(p)) * 3, { x: peor, z: pos(p) });
+  const robos = h.filter(x => x.robo).length; if (robos > 1) pon('ladron', 74 + robos * 3, { x: robos });
+  const ter = bien.find(x => x.tries === 3); if (ter) pon('tercera', 50, { t: ter.t });
+  const mudas = h.filter(x => !x.dicho).length;
+  if (!bien.length && h.length > 1 && mudas < h.length) pon('cero', 95, { x: h.length });
+  const anos = h.filter(x => x.ano && Math.abs(x.ano - x.y) > 11), lejos = max(anos, x => Math.abs(x.ano - x.y)); if (lejos) pon('lejos', 60 + Math.min(35, Math.abs(lejos.ano - lejos.y)), { t: lejos.t, y: lejos.ano, r: lejos.y, x: Math.abs(lejos.ano - lejos.y) });
+  if (mudas > 1) pon('mudo', 60 + mudas * 5, { x: mudas });
+  if (linDicho.length > 1 && !linOk) pon('moneda', 80 + linDicho.length * 3, { x: linDicho.length });
+  const lentas = bien.filter(x => ['titulo', 'artista'].includes(x.kind)), media = lentas.reduce((a, x) => a + x.sec, 0) / lentas.length; if (lentas.length > 1 && media > 15) pon('tortuga', 58 + media, { x: Math.round(media) });
+  const cacas = h.filter(x => x.caca).length; if (cacas > 2) pon('caca', 64 + cacas * 3, { x: cacas });
+  const tiros = h.filter(x => ['titulo', 'artista'].includes(x.kind)).reduce((a, x) => a + (x.pts ? x.tries - 1 : x.tries), 0); if (tiros > 4) pon('metralleta', 55 + tiros * 2, { x: tiros });
+  return o.sort((a, b) => b.peso - a.peso);
+}
+// Reparte: `tele` son las frases que se leen en voz alta (premios primero y pullas después) y `todas`, una para el móvil de cada uno.
+function repartirPremios(todos, idioma = 'es', azar = Math.random) {
+  const en = idioma === 'en', num = v => typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(1).replace('.', en ? '.' : ',') : v;
+  const llena = (t, p, d) => t.replace(/\{(\w)\}/g, (_, k) => k === 'n' ? p.name : num(d[k])), uno = l => l[Math.floor(azar() * l.length)];
+  const haz = (p, m) => { const f = PREMIOS[m.id]; return { p, id: m.id, bueno: BUENAS.includes(m.id), emo: f[0], titulo: f[en ? 2 : 1], txt: llena(uno(f[en ? 4 : 3]), p, m.d) }; };
+  const arriba = p => { const i = todos.indexOf(p); return p.pts > 0 && (i === 0 || i < Math.min(4, Math.ceil(todos.length / 2))); }; // De la parte alta no se hace burla.
+  const lista = todos.map(p => [p, meritos(p, todos).filter(m => BUENAS.includes(m.id) || !arriba(p))]), cabe = Math.max(1, Math.min(3, Math.ceil(todos.length / 2)));
+  const tele = [], usados = new Set(), dichos = new Map();
+  for (const bueno of [true, false]) {
+    const c = lista.flatMap(([p, l]) => l.filter(m => BUENAS.includes(m.id) === bueno).map(m => [p, m])).sort((a, b) => b[1].peso - a[1].peso); let n = 0;
+    for (const [p, m] of c) { const tipo = m.id === 'fecha' ? 'fechas' : m.id; if (n >= cabe || usados.has(tipo) || dichos.has(p)) continue; const f = haz(p, m); usados.add(tipo); dichos.set(p, f); tele.push(f); n++; }
+  }
+  const sueltas = PULLAS.map(x => [azar(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); let k = 0;
+  // A los móviles, si ya hay frase propia, esa; si no, la mejor que tenga; y si no tiene ninguna, una pulla (o un aplauso si ha quedado arriba).
+  for (const [p, l] of lista) if (!dichos.has(p)) dichos.set(p, l[0] ? haz(p, l[0]) : arriba(p) ? { p, txt: en ? 'Quiet, steady and up at the top. Like a good bass line.' : 'Sin hacer ruido y ahí arriba. Como un buen bajo.' } : { p, txt: llena(sueltas[k++ % sueltas.length][en ? 1 : 0], p, {}) });
+  return { tele, todas: dichos };
+}
+
 // ---------- Modo móviles: cada jugador responde desde su teléfono ----------
 // Cada móvil habla con la tele por lo primero que responda: directamente (WebRTC; PeerJS solo los presenta entre sí) o por un servicio público de mensajes, cifrado (reserva.js).
 // El servidor de Netlify (/api/sala) es solo el último recurso; el juego funciona sin él.
@@ -3126,7 +3219,7 @@ const todos = r => { const l = conectados(); return l.length && l.every(p => r.r
 function empezarMoviles() {
   if (!conectados().length) { $('msg').textContent = L('Primero tiene que entrar alguien con el móvil: usa el código o abre un mando de prueba.', 'Somebody has to join with a phone first: use the code or open a test controller.'); tab('equipos'); return; }
   if (!enFull() && !framed && !mandos.some(w => !w.closed)) full();
-  for (const p of gente.values()) p.pts = p.racha = 0;
+  for (const p of gente.values()) { p.pts = p.racha = 0; p.hist = []; }
   micOk = false; aiFails = 0;
   G = { phone: true, teams: [], deck: buildDeck(mazos()), total: 0, n: 0, past: [], bag: [] }; G.total = Math.min(+cfg.rounds, G.deck.length);
   const r = R = { phase: 'intro', out: new Set() };
@@ -3184,6 +3277,8 @@ async function finMoviles(r) {
   const orden = [...gente.values()].sort((a, b) => b.pts - a.pts), sol = `${t}, ${L('de', 'by')} ${s.artist.replace(/;/g, ', ')}${s.year ? ` (${s.year})` : ''}`;
   for (const p of gente.values()) p.racha = r.resp.get(p.id)?.pts ? (p.racha || 0) + 1 : 0;
   const robada = repartir(orden), rey = gente.get(G.corona);
+  // Se apunta lo que ha hecho cada uno, para los premios del final.
+  for (const p of gente.values()) { const a = r.resp.get(p.id); (p.hist ||= []).push({ kind: r.kind, t, y: s.year, pts: a?.pts || 0, sec: a?.sec ?? 0, tries: a?.tries || 0, dicho: !!a?.tries, ano: a?.ano, exacto: !!a?.exacto, solo: ok.length === 1 && ok[0] === p, pos: orden.findIndex(o => o.pts === p.pts) + 1, robo: !!robada && p === rey, caca: G.cacas.includes(p.id) }); }
   for (const p of gente.values()) enviar(p, { t: 'r', ...insignias(p), nota: robada && p === rey ? L(`¡Le has quitado la corona a ${robada.name}!`, `You took the crown from ${robada.name}!`) : robada === p ? L(`${rey.name} te ha quitado la corona.`, `${rey.name} took your crown.`) : '', ok: !!r.resp.get(p.id)?.pts, pts: r.resp.get(p.id)?.pts || 0, ano: r.resp.get(p.id)?.ano, exacto: r.resp.get(p.id)?.exacto, total: p.pts, pos: orden.findIndex(o => o.pts === p.pts) + 1, de: orden.length, sol });
   ahora = { t: 'espera' }; draw(); if (ok[0]) burst(ok[0].color, 150);
   const cerca = ok.filter(p => Math.abs(r.resp.get(p.id).ano - s.year) === Math.min(...ok.map(o => Math.abs(r.resp.get(o.id).ano - s.year))));
@@ -3194,12 +3289,46 @@ async function finMoviles(r) {
   await say(`${lead} ${r.kind === 'quien' ? listaDe(s) : eraTal(s)} ${anoRef(r)}${robada ? `${anoRef(r) ? ' ' : ''}${L(`¡${rey.name} le quita la corona a ${robada.name}!`, `${rey.name} takes the crown from ${robada.name}!`)}` : ''}`, lead);
   if (!live(r)) return; $('next').textContent = G.n >= G.total ? L('Ver el resultado', 'See the result') : L('Siguiente', 'Next'); phase('done'); if (au.ended) au.currentTime = 0; play(); autoNext(r);
 }
+// Redoble antes de descubrir un puesto.
+function redoble(seg) {
+  try { ac ||= new AudioContext(); const n = ac.sampleRate * seg, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), paso = ac.sampleRate / 22;
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-(i % paso) / paso * 5) * (.25 + .75 * i / n);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .35; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start(); } catch {}
+}
+// Entrega de premios: los de fuera del podio aparecen abajo y luego salen el cuarto, el tercero, el segundo y el primero. `sale` avisa de cada puesto descubierto.
+async function entrega(r, l, sale = () => {}) {
+  const top = l[0]?.pts || 0, pos = p => l.findIndex(o => o.pts === p.pts) + 1, arriba = l.slice(0, 4).filter(p => p.pts), abajo = l.slice(arriba.length), num = n => L(n + 'º', '#' + n), pts = n => `${n} ${n === 1 ? L('punto', 'point') : L('puntos', 'points')}`;
+  $('premio').innerHTML = ''; $('podium').innerHTML = [1, 0, 2, 3].filter(i => arriba[i]).map(i => { const p = arriba[i]; return `<div class="puesto" data-i="${i}" style="--c:${p.color};--h:${[1, .72, .48, .28][pos(p) - 1]}">${pos(p) === 1 ? `<i class="cor">${CORONA}</i>` : ''}<b>${esc(p.name)}</b><span>${p.pts}</span><i class="esc">${num(pos(p))}</i></div>`; }).join('');
+  $('abajo').innerHTML = abajo.map((p, i) => `<span class="puestin" style="--c:${p.color};animation-delay:${(abajo.length - 1 - i) * 120}ms"><i>${num(pos(p))}</i><b>${esc(p.name)}</b>${p.pts}</span>`).join('');
+  abajo.forEach(p => sale(p, pos(p)));
+  await say(top ? L('¡Entrega de premios!', 'Time for the awards!') : L('Nadie ha puntuado. ¡Revancha!', 'Nobody scored. Rematch!')); if (!live(r)) return;
+  for (let n = 4; n; n--) {
+    const g = arriba.filter(p => pos(p) === n); if (!g.length) continue;
+    title(n === 1 ? L('Y gana…', 'And the winner is…') : L(`${['', '', 'Segunda', 'Tercera', 'Cuarta'][n]} posición…`, `${['', '', 'Second', 'Third', 'Fourth'][n]} place…`));
+    const seg = n === 1 ? 2.4 : 1.1; redoble(seg); await wait(seg * 1000); if (!live(r)) return;
+    for (const p of g) { $('podium').querySelector(`[data-i="${arriba.indexOf(p)}"]`).classList.add('sale'); sale(p, n); }
+    burst(g[0].color, n === 1 ? 200 : 60); if (n === 1) for (let k = 1; k < 6; k++) setTimeout(() => R === r && burst(g[k % g.length].color, 90), k * 700);
+    const q = g.map(p => p.name).join(L(' y ', ' and '));
+    await say(n > 1 ? `${q}, ${L('con', 'with')} ${pts(g[0].pts)}.` : ganador(g, top), n > 1 ? `${num(n)} ${q}` : ganador(g, top)); if (!live(r)) return;
+    await wait(n === 1 ? 1200 : 300); if (!live(r)) return;
+  }
+}
+const ganador = (g, top) => { const q = g.map(p => p.name).join(L(' y ', ' and ')); return g.length > 1 ? L(`¡Empate entre ${q}!`, `${q} tie!`) : L(`¡Gana ${q} con ${top} puntos!`, `${q} wins with ${top} points!`); };
 async function finalMoviles() {
-  const r = R, l = [...gente.values()].sort((a, b) => b.pts - a.pts), top = l[0]?.pts || 0, w = l.filter(p => p.pts === top);
-  l.forEach(p => enviar(p, { t: 'fin', total: p.pts, pos: l.findIndex(o => o.pts === p.pts) + 1, de: l.length })); ahora = { t: 'espera', msg: L('Partida terminada. Espera a la siguiente.', 'Game over. Wait for the next one.') };
-  $('podium').innerHTML = l.slice(0, 5).map((p, i) => `<div style="--c:${p.color};--p:${top ? p.pts / top : 0};animation-delay:${(4 - i) * 250}ms">${G.corona === p.id ? `<i class="cor">${CORONA}</i>` : ''}<b>${p.pts}</b>${esc(p.name)}</div>`).join('');
-  if (top) for (let k = 0; k < 6; k++) setTimeout(() => R === r && burst(w[0].color, 80), 1200 + k * 800);
-  await say(G.error && !G.n ? L('No puedo poner la música.', 'I cannot play the music.') : !G.n ? L('No encuentro el audio de estas canciones.', 'I cannot find audio for these songs.') : !top ? L('Nadie ha puntuado. ¡Revancha!', 'Nobody scored. Rematch!') : w.length > 1 ? L(`¡Empate entre ${w.map(p => p.name).join(' y ')}!`, `${w.map(p => p.name).join(' and ')} tie!`) : L(`¡Gana ${w[0].name} con ${top} puntos!`, `${w[0].name} wins with ${top} points!`));
+  const r = R, l = [...gente.values()].sort((a, b) => b.pts - a.pts), top = l[0]?.pts || 0;
+  if (!G.n) { l.forEach(p => enviar(p, ahora = { t: 'espera' })); return say(G.error ? L('No puedo poner la música.', 'I cannot play the music.') : L('No encuentro el audio de estas canciones.', 'I cannot find audio for these songs.')); }
+  const { tele, todas } = repartirPremios(l, cfg.idioma), salidos = new Set();
+  // El móvil no enseña el puesto hasta que sale en la tele.
+  const fin = (p, n) => { salidos.add(p); enviar(p, { t: 'fin', total: p.pts, pos: n, de: l.length, nota: todas.get(p)?.txt || '' }); };
+  ahora = { t: 'espera', msg: L('Partida terminada. Mira la tele: ¡entrega de premios!', 'Game over. Look at the TV: time for the awards!') };
+  for (const p of l.slice(0, 4).filter(p => p.pts)) enviar(p, l.length > 4 ? { t: 'espera', h: L('¡Estás en el podio!', 'You made the podium!'), msg: L('Mira la tele para saber en qué puesto.', 'Look at the TV to find out your place.') } : ahora);
+  await entrega(r, l, fin); if (!live(r)) return;
+  const ensena = f => { title(`${f.titulo}`); $('premio').innerHTML = `<span class="emo">${f.emo}</span><p>${esc(f.txt)}</p>`; again($('premio'), 'entra'); };
+  for (const f of tele) { ensena(f); if (f.bueno) burst(f.p.color, 60); await Promise.all([say(`${f.titulo}. ${f.txt}`, f.titulo), wait(2500 + f.txt.length * 40)]); if (!live(r)) return; await wait(500); if (!live(r)) return; }
+  // Al acabar se quedan pasando, sin voz, hasta que se juegue otra.
+  const g = l.filter(p => top && p.pts === top); let k = 0;
+  const gira = () => { if (!live(r)) return; const f = tele[k++ % (tele.length + 1)]; if (f) ensena(f); else { $('premio').innerHTML = ''; title(g.length ? ganador(g, top) : L('¡Revancha!', 'Rematch!')); k = 0; } r.tail = setTimeout(gira, 6500); };
+  k = tele.length; gira();
 }
 function dibujarMoviles(p) {
   const play = p === 'play' || p === 'cierre';
