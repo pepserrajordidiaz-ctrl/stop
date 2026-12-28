@@ -213,7 +213,8 @@ function heard(said, target, min = 0) {
 // Los números valen en cifras y en letras: "todo a 100", "dieciséis añitos", "noventa y seis", "1+1 son 7".
 const cifras = s => norm(String(s).replace(/\+/g, ' más ').replace(/=/g, ' son ')).replace(/\p{L}+/gu, w => w === 'cien' ? 100 : NUM[w] ?? w).replace(/\b([2-9]0) y ([1-9])\b/g, (_, d, u) => +d + +u);
 // Títulos que casi todo el mundo llama de otra manera.
-const OTRO_TITULO = { 'devuelveme a mi chica': 'sufre mamon', 'marta tiene un marcapasos': 'marcapasos', 'en el muelle de san blas': 'san blas', 'te lo agradezco pero no': 'te lo agradezco',
+const OTRO_TITULO = { 'help ayudame': 'help|ayudame', 'yes sir i can boogie': 'yes sir', 'el gato que esta triste y azul': 'gato triste y azul', 'son tus perjumenes mujer': 'perjumenes', 'que hace una chica como tu en un sitio como este': 'una chica como tu', 'saca el guisqui cheli': 'saca el whisky', 'gavilan o paloma': 'gavilan', 'palomitas de maiz': 'popcorn|pop corn|palomitas', 'mina terra galega': 'mi tierra gallega', 'los amigos de mis amigas son mis amigos': 'los amigos de mis amigas', 'no hago otra cosa que pensar en ti': 'no hago otra cosa|pensar en ti', 'me duele la cara de ser tan guapo': 'me duele la cara', 'a san fernando un ratito a pie y otro caminando': 'a san fernando|un ratito a pie y otro caminando', 'como un burro amarrado en la puerta del baile': 'como un burro|burro amarrado', 'milonga del marinero y el capitan': 'el marinero y el capitan|milonga del marinero', 'la estatua del jardin botanico': 'jardin botanico', 'hay que venir al sur': 'para hacer bien el amor', 'cuando los sapos bailen flamenco': 'cuando los sapos', 'la culpa fue del cha cha cha': 'chachacha', 'mi historia entre tus dedos': 'entre tus dedos', 'vivo per lei': 'vivo por ella',
+  'devuelveme a mi chica': 'sufre mamon', 'marta tiene un marcapasos': 'marcapasos', 'en el muelle de san blas': 'san blas', 'te lo agradezco pero no': 'te lo agradezco',
   'mucho mejor': 'hace calor', 'lobo hombre en paris': 'hombre lobo en paris', 'quien me ha robado el mes de abril': 'mes de abril', 'soy un truhan soy un senor': 'truhan', 'estoy hecho de pedacitos de ti': 'pedacitos de ti', 'el ataque de las chicas cocodrilo': 'chicas cocodrilo', 'vivir al este del eden': 'al este del eden', 'chas y aparezco a tu lado': 'chas|aparezco a tu lado', 'no digas nada deja vu': 'deja vu', 'suerte': 'whenever wherever',
   'i got you i feel good': 'i feel good', 'i cant help myself sugar pie honey bunch': 'sugar pie honey bunch', 'the lion sleeps tonight': 'wimoweh|el leon duerme|in the jungle', 'jump in the line': 'shake senora', 'cant take my eyes off you': 'i love you baby',
   'the shoop shoop song its in his kiss': 'shoop shoop|its in his kiss', 'aquarius let the sunshine in': 'aquarius|let the sunshine in|acuario', 'the 59th street bridge song feelin groovy': 'groovy', 'theme from a summer place': 'a summer place',
@@ -224,7 +225,8 @@ const matchTitle = (said, song) => heard(said, cleanTitle(song.title)) || (OTRO_
   / - /.test(cleanTitle(song.title)) && heard(said, cleanTitle(song.title).split(' - ')[0]) ||
   /[([]/.test(cleanTitle(song.title)) && heard(said, cleanTitle(song.title).replace(/\s*[([].*?[)\]]\s*/g, ' '));
 // Nombres cortos con los que todo el mundo los conoce y cantantes de grupos (la pregunta es «¿quién la canta?»): valen igual que el completo, con menos margen para las erratas.
-const APODOS = { 'camaron de la isla': 'camaron', 'fito y fitipaldis': 'fito', 'fito and fitipaldis': 'fito', 'manuel ruiz queco': 'queco', 'demarco flamenco': 'demarco', 'dolores vargas': 'terremoto', 'nina pastori': 'pastori',
+const APODOS = { 'canovas rodrigo adolfo y guzman': 'crag|canovas|canovas rodrigo', 'luis eduardo aute': 'aute', 'luis aguile': 'aguile', 'un pinguino en mi ascensor': 'un pinguino', 'no me pises que llevo chanclas': 'no me pises', 'dinamita pa los pollos': 'dinamita', 'eros ramazzotti': 'eros|ramazzotti|ramazoti', 'enrique urquijo y los problemas': 'enrique urquijo', 'christina y los subterraneos': 'christina rosenvinge', 'el ultimo de la fila': 'manolo garcia', 'mano negra': 'manu chao', 'rocio durcal': 'durcal', 'orquesta mondragon': 'gurruchaga|javier gurruchaga', 'leno': 'rosendo', 'platero y tu': 'platero|fito cabrales', 'jon secada': 'secada', 'revolver': 'carlos goni', 'carlos mejia godoy': 'mejia godoy', 'andrea bocelli': 'bocelli', 'pata negra': 'raimundo amador',
+  'camaron de la isla': 'camaron', 'fito y fitipaldis': 'fito', 'fito and fitipaldis': 'fito', 'manuel ruiz queco': 'queco', 'demarco flamenco': 'demarco', 'dolores vargas': 'terremoto', 'nina pastori': 'pastori',
   'joan manuel serrat': 'serrat', 'manolo escobar': 'escobar', 'alejandro sanz': 'sanz', 'pablo alboran': 'alboran', 'david bisbal': 'bisbal', 'miguel bose': 'bose', 'luis fonsi': 'fonsi', 'sebastian yatra': 'yatra',
   'juan magan': 'magan', 'rauw alejandro': 'rauw', 'daddy yankee': 'yankee', 'la oreja de van gogh': 'la oreja|van gogh|amaia montero', 'mariah carey': 'mariah', 'britney spears': 'britney', 'lady gaga': 'gaga', 'freddie mercury': 'mercury',
   'la quinta estacion': '5 estacion|natalia jimenez', 'alaska y dinarama': 'alaska|dinarama', 'jarabe de palo': 'jarabe|pau dones', 'andres calamaro': 'calamaro', 'alex casademunt': 'casademunt', 'natalia lafourcade': 'lafourcade',
@@ -232,7 +234,7 @@ const APODOS = { 'camaron de la isla': 'camaron', 'fito y fitipaldis': 'fito', '
   'los secretos': 'enrique urquijo|alvaro urquijo', 'nacha pop': 'antonio vega', 'radio futura': 'santiago auseron', 'gabinete caligari': 'gabinete|jaime urrutia', 'danza invisible': 'javier ojeda', 'los rodriguez': 'calamaro',
   'heroes del silencio': 'bunbury|heroes', 'celtas cortos': 'celtas|jesus cifuentes', 'extremoduro': 'robe|roberto iniesta', 'seguridad social': 'jose manuel casan', 'los ronaldos': 'coque malla', 'tequila': 'alejo stivel',
   'la union': 'rafa sanchez', 'ole ole': 'vicky larraz', 'los toreros muertos': 'pablo carbonell', 'modestia aparte': 'fernando lopez', 'obk': 'jordi sanchez', 'la guardia': 'manuel espana', 'golpes bajos': 'german coppini',
-  'presuntos implicados': 'sole gimenez', 'ella baila sola': 'marilia|marta botia', 'cafe quijano': 'manuel quijano', 'la cabra mecanica': 'lichis', 'maldita nerea': 'jorge ruiz', 'el sueno de morfeo': 'raquel del rosario',
+  'presuntos implicados': 'sole gimenez', 'ella baila sola': 'marilia|marta botia', 'cafe quijano': 'manuel quijano|quijano', 'la cabra mecanica': 'lichis', 'maldita nerea': 'jorge ruiz', 'el sueno de morfeo': 'raquel del rosario',
   'pignoise': 'alvaro benito', 'vetusta morla': 'pucho', 'los piratas': 'ivan ferreiro', 'chambao': 'la mari', 'mago de oz': 'jose andrea', 'love of lesbian': 'santi balmes', 'izal': 'mikel izal', 'taburete': 'willy barcenas',
   'loquillo y los trogloditas': 'loquillo', 'alaska y los pegamoides': 'alaska|pegamoides', 'fangoria': 'alaska', 'joaquin sabina': 'sabina', 'miguel rios': 'rios', 
   'manuel carrasco': 'carrasco', 'antonio orozco': 'orozco', 'mikel erentxun': 'erentxun', 'jose luis perales': 'perales', 'rocio jurado': 'la jurado', 'isabel pantoja': 'pantoja', 'monica naranjo': 'naranjo',
@@ -308,7 +310,8 @@ function tocaPrueba(bolsa, marcadas, valen, antes, r = Math.random) {
   const prueba = hay[Math.floor(r() * hay.length)], i = bolsa.indexOf(prueba);
   return { prueba, bolsa: bolsa.filter((_, j) => j !== i) };
 }
-// Mezcla por turnos entre jugadores, para que nadie domine la partida.
+// Mezcla por turnos entre listas: en cada vuelta sale una canción de cada una, en orden al azar, para que ninguna domine por ser más larga.
+// Si la que toca ya ha salido por otra lista, la lista pone la siguiente y no pierde el turno.
 function buildDeck(players, r = Math.random) {
   const all = new Map(), piles = players.map(p => shuffle(p.songs, r).map(s => {
     const k = songKey(s), e = all.get(k) || { ...s, owners: [] };
@@ -317,7 +320,7 @@ function buildDeck(players, r = Math.random) {
     all.set(k, e); return k;
   }));
   const deck = [], used = new Set();
-  for (let i = 0; piles.some(p => i < p.length); i++) for (const p of shuffle(piles, r)) if (i < p.length && !used.has(p[i])) { used.add(p[i]); deck.push(all.get(p[i])); }
+  while (piles.some(p => p.length)) for (const p of shuffle(piles, r)) { let k; do k = p.shift(); while (k && used.has(k)); if (k) { used.add(k); deck.push(all.get(k)); } }
   return deck;
 }
 // Qué equipo se ha nombrado: gana el primero que se oye, y si ninguno está claro, el que más se parece.
@@ -851,6 +854,306 @@ D-I-V-O-R-C-E|Tammy Wynette|1968
 Spanish Rose|Van Morrison|1967
 The Ballad of Bonnie and Clyde|Georgie Fame|1967
 Dear One|Larry Finnegan|1961`) },
+  { app: 'setenta', name: 'Los 70 España', nota: 'de Nino Bravo y Camilo Sesto a Triana', songs: leer(`Me llamas|José Luis Perales|1979
+Vivir así es morir de amor|Camilo Sesto|1978
+Un beso y una flor|Nino Bravo|1972
+Hay que venir al sur|Raffaella Carrà|1978
+Señora|Joan Manuel Serrat|1970
+Hoy tengo ganas de ti|Miguel Gallardo|1975
+Entre dos aguas|Paco de Lucía|1973
+Porque te vas|Jeanette|1974
+Solo pienso en ti|Víctor Manuel|1978
+Soy un truhán, soy un señor|Julio Iglesias|1977
+Vete|Los Amaya|
+Gavilán o paloma|Pablo Abraira|1977
+Melina|Camilo Sesto|1975
+Yes Sir, I Can Boogie|Baccara|1977
+Detalles|Roberto Carlos|1971
+Mammy Blue|Pop Tops|1971
+Amiga|Miguel Bosé|1977
+Jamás|Camilo Sesto|1975
+Yo no soy esa|Mari Trini|1971
+El gato que está triste y azul|Roberto Carlos|1972
+Mediterráneo|Joan Manuel Serrat|1971
+Libre|Nino Bravo|1972
+Quisiera decir tu nombre|José Luis Perales|1976
+Algo de mí|Camilo Sesto|1971
+Hey|Julio Iglesias|1980
+No soy de aquí|Alberto Cortez|
+Amada amante|Roberto Carlos|1971
+Échame a mí la culpa|Albert Hammond|1976
+Llueve sobre mojado|Camilo Sesto|1974
+Help, ayúdame|Tony Ronald|1971
+Eres tú|Mocedades|1973
+Me gustas mucho|Rocío Dúrcal|
+En un rincón del alma|Alberto Cortez|
+Linda|Miguel Bosé|1977
+Aquellas pequeñas cosas|Joan Manuel Serrat|1971
+Se acabó|María Jiménez|1978
+Soy rebelde|Jeanette|1971
+Un ramito de violetas|Cecilia;Julio Iglesias|
+Noelia|Nino Bravo|1972
+La mujer que yo quiero|Joan Manuel Serrat|1971
+La leyenda del tiempo|Camarón de la Isla|1979
+Pedro|Raffaella Carrà|1980
+Abre la puerta|Triana|1975
+Te quiero, te quiero|Nino Bravo|1970
+Qué va a ser de ti|Joan Manuel Serrat|1971
+Ese hombre|Rocío Jurado|1979
+Por el amor de una mujer|Julio Iglesias|1972
+En el lago|Triana|1975
+América, América|Nino Bravo|1973
+Te estoy amando locamente|Las Grecas|
+Muchachita|Miguel Gallardo|
+Háblame de ti|Pecos|1979
+Un pueblo es|María Ostiz|1977
+Tómame o déjame|Mocedades|1974
+Dama, dama|Cecilia|1972
+Llorando por Granada|Los Puntos|
+Como yo te amo|Rocío Jurado|1979
+A veces tú, a veces yo|Julio Iglesias|1975
+¿Quién te cantará?|Mocedades|1978
+Al alba|Luis Eduardo Aute|1978
+Saca el güisqui, cheli|Desmadre 75|1975
+Volando voy|Camarón de la Isla|1979
+Gwendolyne|Julio Iglesias|1970
+Amor de hombre|Mocedades|1982
+Me vuelvo loco|Tequila|1979
+La última canción|Nilton César|
+Señora|Rocío Jurado|
+Solo pienso en ti|Cánovas Rodrigo Adolfo y Guzmán|1974
+Secretaria|Mocedades|1975
+Todo tiene su fin|Módulos|1969
+Lady Laura|Roberto Carlos|1978
+¿Qué hace una chica como tú en un sitio como este?|Burning|1978
+Señora azul|Cánovas Rodrigo Adolfo y Guzmán|1974
+Acalorado|Los Diablos|1974
+Que seas feliz|Mari Trini|
+Son tus perjúmenes, mujer|Carlos Mejía Godoy;Los de Palacagüina|1977
+Caliente, caliente|Raffaella Carrà|1981
+Quiero besarte|Tequila|1979
+Credo|Elsa Baeza|1977
+Libertad sin ira|Jarcha|1976
+Aires de la Alameda|Alameda|1979
+Nada de nada|Cecilia|1972
+Habla, pueblo|Vino Tinto|1976
+Canta y sé feliz|Peret|1974
+Palomitas de maíz|Los Pekenikes|1972
+O tren|Andrés do Barro|
+Mi querida España|Cecilia|1975
+Carmen|Los Chunguitos|
+Soy un corazón tendido al sol|Víctor Manuel|1978
+La fiesta de Blas|Fórmula V|
+Es una lata el trabajar|Luis Aguilé|
+Amores|Mari Trini|1970
+Get on Your Knees|Los Canarios|1968
+Andaluces de Jaén|Jarcha|
+Habanera del primer amor|Vainica Doble|1973
+Señora mía|Sandro Giacobbe|
+Cuando me acaricias|Mari Trini|1970
+Ven sin temor|Bruno Lomas|
+El chico de la armónica|Micky|
+Y viva España|Manolo Escobar|1973`) },
+  { app: 'ochenta', name: 'Los 80 España', nota: 'de Hombres G y Nacha Pop a Radio Futura', songs: leer(`Devuélveme a mi chica|Hombres G|1985
+Cien gaviotas|Duncan Dhu|1986
+No me importa nada|Luz Casal|1989
+Chica de ayer|Nacha Pop|1980
+Escuela de calor|Radio Futura|1984
+Me cuesta tanto olvidarte|Mecano|1986
+Cadillac solitario|Loquillo|1983
+Amante bandido|Miguel Bosé|1984
+Ni tú ni nadie|Alaska y Dinarama|1984
+El mundo tras el cristal|La Guardia|1988
+Déjame|Los Secretos|1980
+Sabor de amor|Danza Invisible|1988
+Chiquilla|Seguridad Social|1991
+Voy a pasármelo bien|Hombres G|1989
+Salta|Tequila|1981
+No dudaría|Antonio Flores|1980
+Cuando brille el sol|La Guardia|1990
+En algún lugar|Duncan Dhu|1987
+¿Y cómo es él?|José Luis Perales|1982
+El ataque de las chicas cocodrilo|Hombres G|1986
+Lambada|Kaoma|1989
+Lucha de gigantes|Nacha Pop|1987
+La gata bajo la lluvia|Rocío Dúrcal|1981
+Te amaré|Miguel Bosé|1980
+A quién le importa|Alaska y Dinarama|1986
+La taberna del Buda|Café Quijano|2001
+Mala vida|Mano Negra|1988
+¿Quién me ha robado el mes de abril?|Joaquín Sabina|1988
+Morir de amor|Miguel Bosé|1980
+Cuéntame un cuento|Celtas Cortos|1991
+Esta cobardía|Chiquetete|
+Hey|Julio Iglesias|1980
+Resistiré|Duo Dinamico|1988
+Aire soy|Miguel Bosé|1986
+Princesa|Joaquín Sabina;Viceversa|1985
+Flojos de pantalón|Rosendo|1988
+El límite|La Frontera|1989
+Una calle de París|Duncan Dhu|1987
+Héroe de leyenda|Héroes del Silencio|1987
+Así estoy yo sin ti|Joaquín Sabina|1987
+Rock and Roll Star|Loquillo|
+Mil calles llevan hacia ti|La Guardia|1988
+Jardín de rosas|Duncan Dhu|1986
+Chas y aparezco a tu lado|Alex y Christina|1988
+Pacto entre caballeros|Joaquín Sabina|1987
+Hoy puede ser un gran día|Joan Manuel Serrat|1981
+Marinero de luces|Isabel Pantoja|1985
+Esos ojos negros|Duncan Dhu|1986
+Fotonovela|Iván|1984
+El imperio contraataca|Los Nikis|1985
+Maneras de vivir|Leño|1981
+La culpa fue del cha-cha-chá|Gabinete Caligari|1989
+Como un lobo|Miguel Bosé|1987
+Bailaré sobre tu tumba|Siniestro Total|1985
+Mediterráneo|Los Rebeldes|1988
+Me duele la cara de ser tan guapo|Los Inhumanos|
+Venezia|Hombres G|1985
+Dime que me quieres|Tequila|1980
+Santa Lucía|Miguel Ríos|1980
+Escándalo|Raphael|1992
+Te dejé marchar|Luz Casal|1989
+Agradecido|Rosendo|1985
+Por las noches|Los Ronaldos|1988
+La estatua del jardín botánico|Radio Futura|1982
+Hormigón, mujeres y alcohol|Ramoncín|
+Cuatro rosas|Gabinete Caligari|1984
+Pandilleros|Dinamita pa los Pollos|1989
+Loca|Luz Casal|1989
+Como una ola|Rocío Jurado|1981
+Vístete|Nacha Pop|
+Aire|Pedro Marín|
+Bourbon|Dinamita pa los Pollos|
+Sin aliento|Danza Invisible|1986
+Miña terra galega|Siniestro Total|1984
+Te vi correr|Tennessee|1989
+Groenlandia|Zombies|1980
+Bajo la luz de la luna|Los Rebeldes|1988
+No controles|Olé Olé|1983
+Embrujada|Tino Casal|1983
+Espiando a mi vecina|Un Pingüino en mi Ascensor|1987
+Entre tú y yo|El Norte|1988
+Corazón de neón|Orquesta Mondragón|1987
+Enamorado de la moda juvenil|Radio Futura|1980
+El pistolero|Pistones|1983
+Lía|Ana Belén|
+Frío|Alarma|
+Abracadabra|Alaska|1985
+Los amigos de mis amigas son mis amigos|Objetivo Birmania|1989
+No hago otra cosa que pensar en ti|Joan Manuel Serrat|1981
+Bravo por la música|Juan Pardo|
+El rompeolas|Loquillo|1988
+Rufino|Luz Casal|1985
+Eloise|Tino Casal|1988
+El hombre del piano|Ana Belén|1980
+Pasa la vida|Pata Negra|1987
+Loco por incordiar|Rosendo|1985
+Tu frialdad|Triana|1980
+¿Y tú de quién eres?|No Me Pises Que Llevo Chanclas|
+Adiós papá|Los Ronaldos|1988
+Yo tenía un novio (que tocaba en un conjunto beat)|Rubi|`) },
+  { app: 'noventa', name: 'Los 90 España', nota: 'de Maná y Alejandro Sanz a Estopa', songs: leer(`Oye mi amor|Maná|1992
+Amiga mía|Alejandro Sanz|1997
+Ciega, sordomuda|Shakira|1998
+La flaca|Jarabe De Palo|1996
+Corazón partío|Alejandro Sanz|1997
+Noches de bohemia|Navajita Plateá|1998
+En el muelle de San Blas|Maná|1997
+¡Qué bonito!|Rosario|1996
+Como un burro amarrado en la puerta del baile|El Último de la Fila|1993
+Flaca|Andrés Calamaro|1997
+Quiero tener tu presencia|Seguridad Social|1993
+19 días y 500 noches|Joaquín Sabina|1999
+Aunque tú no lo sepas|Enrique Urquijo y Los Problemas|1998
+Dulce condena|Los Rodríguez|1993
+Pájaros de barro|Manolo García|1998
+Pero a tu lado|Los Secretos|1995
+Clavado en un bar|Maná|1997
+A un minuto de ti|Mikel Erentxun|1992
+El sitio de mi recreo|Antonio Vega|1992
+No dudaría|Antonio Flores|1980
+Vivir sin aire|Maná|1992
+Y sin embargo|Joaquín Sabina|1996
+Maldito duende|Héroes del Silencio|1990
+No sé tú|Luis Miguel|1991
+Si tú no vuelves|Miguel Bosé|1993
+Rayando el sol|Maná|1990
+La bilirrubina|Juan Luis Guerra|1990
+Sin documentos|Los Rodríguez|1993
+Corazón salvaje|Marcela Morelo|1997
+Hay poco rock & roll|Platero y Tú|1994
+Se fue|Laura Pausini|1994
+Estoy aquí|Shakira|1995
+Laura no está|Nek|1997
+La fuerza del corazón|Alejandro Sanz|1995
+Milonga del marinero y el capitán|Los Rodríguez|1995
+Otro día más sin verte|Jon Secada|1992
+Como Camarón|Estopa|1999
+Vivo per lei|Andrea Bocelli;Giorgia|1995
+La cosa más bella|Eros Ramazzotti|1996
+Agua|Jarabe De Palo|1998
+La soledad|Laura Pausini|
+Pisando fuerte|Alejandro Sanz|1991
+Si tú no estás|Rosana|1996
+Otra como tú|Eros Ramazzotti|1993
+Depende|Jarabe De Palo|1998
+Me haces tanto bien|Amistades Peligrosas|1993
+Tu calorro|Estopa|1999
+La Lola|Café Quijano|1999
+Déjame llorar|Ricardo Montaner|
+Corazón espinado|Santana;Maná|1999
+Salir|Extremoduro|1998
+Por la raja de tu falda|Estopa|1999
+Entre dos tierras|Héroes del Silencio|1990
+Es por ti|Cómplices|1990
+Mi historia entre tus dedos|Gianluca Grignani|1995
+So payaso|Extremoduro|1996
+A fuego lento|Rosana|1996
+20 de abril|Celtas Cortos|1991
+Llamando a la Tierra|M-Clan|1999
+Grita|Jarabe De Palo|1996
+Cosas de la vida|Eros Ramazzotti|1993
+Y nos dieron las diez|Joaquín Sabina|1992
+Solo se vive una vez|Mónica Naranjo|1994
+Lo echamos a suertes|Ella Baila Sola|1996
+La sirena varada|Héroes del Silencio|1993
+Chiquilla|Seguridad Social|1991
+Por el bulevar de los sueños rotos|Joaquín Sabina|1994
+Mucho mejor|Los Rodríguez;Coque Malla|1995
+Alegría de vivir|Ray Heredia|1991
+Amores de barra|Ella Baila Sola|1996
+El roce de tu cuerpo|Platero y Tú|1992
+Contigo|Joaquín Sabina|1996
+Rojitas las orejas|Fito y Fitipaldis|1998
+Bailar pegados|Sergio Dalma|1991
+Entre mis recuerdos|Luz Casal|1995
+La senda del tiempo|Celtas Cortos|1990
+Contigo|Rosana|2009
+Amores extraños|Laura Pausini|1994
+A San Fernando, un ratito a pie y otro caminando|Manolo García|1998
+Cuando los sapos bailen flamenco|Ella Baila Sola|1996
+Cuéntame un cuento|Celtas Cortos|1991
+Piensa en mí|Luz Casal|1991
+El 28|La Oreja de Van Gogh|1998
+Por verte sonreír|La Fuga|
+Desátame|Mónica Naranjo|1997
+Atrapados en la red|Tam Tam Go!|1999
+Sé que volverás|Nana Mouskouri;Julio Iglesias|
+Quédate a dormir|M-Clan|1999
+Voy en un coche|Christina y Los Subterráneos|1992
+Lágrimas de amor|Camela|1994
+El talismán|Rosana|1996
+Mar antiguo|El Último de la Fila|1993
+El roce de tu piel|Revólver|1993
+Esa chica es mía|Sergio Dalma|
+Siete vidas|Antonio Flores|1994
+Papá, cuéntame otra vez|Ismael Serrano|1997
+Sin llaves|El Último de la Fila|1995
+Estoy por ti|Amistades Peligrosas|1991
+Cómo hemos cambiado|Presuntos Implicados|1991
+Espaldas mojadas|Tam Tam Go!|1990`) },
   { app: 'espana', name: 'Clásicos de España', nota: 'pop y rock en español, de los 70 a hoy', songs: leer(`Como Camarón|Estopa|1999
 Peter Pan|El Canto del Loco|2008
 Zapatillas|El Canto del Loco|2005
@@ -1439,10 +1742,12 @@ document.addEventListener('click', e => { if (!framed && !esApp() && !enFull() &
 
 // ---------- Preparación ----------
 const encendida = l => l.app ? !cfg.apagadas.includes(l.app) : !l.off;
-// Las de la app cuentan como una sola lista: así cada canción tiene las mismas opciones de salir.
+// Listas marcadas, cada una por su lado: la partida saca las mismas canciones de cada una.
+const mazos = () => [...DE_LA_APP.filter(encendida).map(l => ({ name: 'Nuestra playlist', songs: l.songs })), ...cfg.players.filter(encendida)];
+// Para «¿de quién es?», todas las de la app cuentan como una sola.
 const players = () => { const app = DE_LA_APP.filter(encendida); return [...(app.length ? [{ name: 'Nuestra playlist', songs: app.flatMap(l => l.songs) }] : []), ...cfg.players.filter(encendida)]; };
 function drawSetup() {
-  $('lists').innerHTML = '<p>Suenan las listas marcadas.</p>' + DE_LA_APP.map(l => `<label class="check"><input type="checkbox" data-on="${l.app}" ${encendida(l) ? 'checked' : ''}><span>${esc(l.name)}<small>${l.songs.length} canciones${l.nota ? ', ' + l.nota : ''}</small></span></label>`).join('')
+  $('lists').innerHTML = '<p>Suenan las listas marcadas, a partes iguales.</p>' + DE_LA_APP.map(l => `<label class="check"><input type="checkbox" data-on="${l.app}" ${encendida(l) ? 'checked' : ''}><span>${esc(l.name)}<small>${l.songs.length} canciones${l.nota ? ', ' + l.nota : ''}</small></span></label>`).join('')
     + cfg.players.map((p, i) => `<div class="item"><input type="checkbox" aria-label="Jugar con la lista de ${esc(p.name)}" data-mia="${i}" ${encendida(p) ? 'checked' : ''}><input aria-label="Nombre" data-p="${i}" value="${esc(p.name)}"><span>${p.songs.length} canciones</span><button class="sub" data-del="${i}" aria-label="Quitar la lista de ${esc(p.name)}">Quitar</button></div>`).join('');
   let prev = []; try { prev = JSON.parse(localStorage.getItem(PREVIA)) || []; } catch {}
   if (prev.length) $('lists').insertAdjacentHTML('beforeend', `<button id="back">Recuperar listas anteriores (${esc(prev.map(p => p.name).join(', '))})</button>`);
@@ -1616,7 +1921,7 @@ $('start').onclick = async () => {
   if (new Set(cfg.teams.map(norm)).size < cfg.teams.length) { $('msg').textContent = 'Hay dos equipos con el mismo nombre.'; return; }
   if (!enFull() && !framed) full();
   micOk = cfg.voice && !!SR; aiFails = 0;
-  G = { teams: cfg.teams.map(name => ({ name, pts: 0 })), deck: buildDeck(players()), total: 0, n: 0, past: [], bag: [] };
+  G = { teams: cfg.teams.map(name => ({ name, pts: 0 })), deck: buildDeck(mazos()), total: 0, n: 0, past: [], bag: [] };
   G.total = Math.min(+cfg.rounds, G.deck.length); R = { phase: 'intro', out: new Set() };
   $('setup').hidden = true; $('game').hidden = false; $('card').hidden = true; $('heard').textContent = ''; mic(micOk ? '' : cfg.voice ? 'Este navegador no escucha: jugad con los botones' : 'Micro apagado'); draw();
   const r = R; G.next = fetchNext();
@@ -1918,7 +2223,7 @@ function empezarMoviles() {
   if (!enFull() && !framed && !mandos.some(w => !w.closed)) full();
   for (const p of gente.values()) p.pts = p.racha = 0;
   micOk = false; aiFails = 0;
-  G = { phone: true, teams: [], deck: buildDeck(players()), total: 0, n: 0, past: [], bag: [] }; G.total = Math.min(+cfg.rounds, G.deck.length);
+  G = { phone: true, teams: [], deck: buildDeck(mazos()), total: 0, n: 0, past: [], bag: [] }; G.total = Math.min(+cfg.rounds, G.deck.length);
   const r = R = { phase: 'intro', out: new Set() };
   $('setup').hidden = true; $('game').hidden = false; $('card').hidden = true; $('heard').textContent = $('hint').textContent = ''; mic(''); draw(); difundir({ t: 'espera', msg: '¡Empezamos! Mira la tele.' }); G.next = fetchNext();
   say('Tenéis treinta segundos por canción. Cuanto más rápido, más puntos.', '¡A jugar!').then(() => live(r) && round());
