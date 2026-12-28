@@ -443,6 +443,9 @@ const partesTitulo = t => [...sinParentesis(t).split(' - '), ...[...String(t).ma
 const palabras = t => norm(String(t).replace(/\s*[([](?:feat|ft|with|con)\b[^)\]]*[)\]]/gi, '').replace(/\s+(?:feat|ft)\.?\s.*$/i, '')).split(' ')
   .filter(w => w && !/^(remaster\w*|radio|edit|single|album|original|version|mono|stereo|explicit|deluxe|(19|20)\d\d)$/.test(w));
 const nombres = a => artistsOf(a).flatMap(x => [x, ...x.split(/\s+(?:&|x|y|and|con|with)\s+/i)]).map(norm);
+// Huella corta de una canción, para guardar los estribillos sin repetir títulos. Cada uno ocupa "huella.id.segundos×2", en base 36; el id es de Deezer, o de iTunes si acaba en ".a".
+const huella = s => { let h = 2166136261; for (const c of `${s.title}|${s.artist}`) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h.toString(36); };
+const leerEstribillos = t => new Map(t.trim().split(/\s+/).filter(x => x.includes('.')).map(x => { const [h, id, s, a] = x.split('.'); return [h, { id: parseInt(id, 36), desde: parseInt(s, 36) / 2, apple: a === 'a' }]; }));
 // `exacto` dice si el artista es el mismo o solo se parece: en iTunes hay copias con nombres casi iguales.
 function pickResult(results, song) {
   const t = norm(cleanTitle(song.title)), mias = palabras(song.title), quienes = nombres(song.artist);
@@ -457,7 +460,7 @@ function pickResult(results, song) {
     (r.exacto || artistsOf(song.artist).some(a => artistsOf(r.artist).some(b => heard(b, a) || heard(a, b))))).sort((a, b) => b.exacto - a.exacto || b.nota - a.nota);
   if (!ok.length) return null;
   const years = ok.filter(r => r.exacto === ok[0].exacto).map(r => r.year).filter(Boolean);
-  return { url: ok[0].url, art: ok[0].art, exacto: ok[0].exacto, year: years.length ? Math.min(...years) : null };
+  return { url: ok[0].url, art: ok[0].art, id: ok[0].id, exacto: ok[0].exacto, year: years.length ? Math.min(...years) : null };
 }
 // Voz del presentador. El Mac, el iPhone y el iPad traen unas voces antiguas de robot (Eddy, Flo, Abuela…) que salen las primeras en la lista;
 // como existen en varios idiomas, llevan el suyo entre paréntesis: "Eddy (Español (España))".
@@ -2816,13 +2819,194 @@ const jsonp = url => new Promise((ok, no) => {
   const t = setTimeout(() => end(no, Error('timeout')), 8000);
   window[cb] = d => end(ok, d); s.onerror = () => end(no, Error('red')); s.src = url + '&callback=' + cb; document.head.append(s);
 });
+// Estribillos ya localizados (estribillos.txt): la canción en Deezer (o en iTunes) y el segundo de su trozo en el que empieza. El resto suena desde el principio, como siempre.
+const ESTRIBILLOS = leerEstribillos(`1448nen.nuo338.c.a 1lg02w3.nvkkps.r ow6bth.10azha.13 1vk3r4x.47ek0.m 5zyp21.5bepw.0 1v7cqqe.7jd0z.u k3dj61.939qt.q uubzym.10kj3g.r
+kxbndv.15u26c.c 10owxj.16if32.7 x4y8n7.184scz.t wj5d54.16nlz0.c 1qebd9t.2h7ha.b 10gve40.15u26e.w 1u0yrxn.3qipq.8 z1yd2p.1kn52a.7
+u5vs85.9x91j.t z0uw2x.1wv8ug.0 nc659i.1h9is.13 17qnuht.a79jb.a ve7ylf.8brp7.11 1975tng.1apaqe.t 1f3r1yl.1p4lry.t 1ox27e0.7k9ivm.j
+1bwvkjb.6nzadk.x 1km51ew.t5l7dh.t 1fl1xo5.8g9nc4.r 52vnvt.2bj0p9.b 1kt68ix.10ynl8.7 14xtoh1.9953x.t 17iq9me.16wzgy.0 v1msz2.60w201.p
+1tq6pyb.c5b2l6.h 18be0wy.ba30to.t 1r2jtsw.4kc5x.t kylak2.1qyqnq.9 1p3cbs0.7azut.n 1omwtr0.15kajs.e t3nqq7.wefg9.10 1t8oced.h6exb.a
+1l73y1q.15u26f.6 kzy8ra.16nlyv.13 14g7sb7.16yn99.c 23y8sw.1acu6y.t rmwwr8.1iqhag.f ubwa5.135gq3.d 1u3o5ds.bva9p6.0 1h0yahu.8pkvt.j
+z6os3s.1hykqt.u hcagq6.c7d7bc.f 1wfv8fj.1e32mx.b 19esd76.17c3f6.0 6dyb67.c5b2kw.0 1sf22us.9ygwzg.9 o6rjgk.3uho8.11 75js3a.15wzn4.y
+1m4x3cu.a7jti.0 15emayj.851as.g w0pyk2.1m7wx4.0 1itod4v.8kao8.a 1p7lgn8.11flwm.v d8wca5.10829j.q c98jp7.w1ntv.8 qamzai.a79jl.13
+9pts5f.a4eqiu.o 11u9mw6.6qdsr2.h 8be5mg.11f161.0 vkjod5.suo4y7.5 1c1ju60.8nc05.o 1k5qgmf.15q1wa.9 1uiw60z.7jd10.d 157m5lv.nttzn5.j.a
+1o0pghe.p4827.t gsrgj8.77a3dc.n 17yntuq.8mouk.8 1ymn5hq.w7yrkr.j x1kh9x.1d86jez.f 18i81kx.1a9k8t.l zs8jm0.jtte.g 1fidfw6.7azuu.9
+o3gu0i.oriex.3 1ktpo7p.9ygxh8.e 2pyk46.jttg.z 1wl5fe.11j23t.7 1puauqk.9l94cw.m 1q7fju2.14zs3c.k 1idmh51.8lm416.d noy1yo.8jjce.w
+1wg5ori.gv4a.t fy2d52.a79j9.7 5fbgv8.6zdh6k.f 16rwnih.1dhn1q.r 1xixnao.1qmeb4e.f 1ein0ge.1ail6r.t 13m9h2r.ae24ru.0 15ss2bh.ehqv.13
+6e2fu2.1dz26t.0 1hv1p02.11f15y.3 16fdci4.h89f3k.13 1fwipt2.1z12q4.9 ekilej.bbc8j.0 1e4uj4q.81zh3.q 1vyui6i.2sfd4.a 1xysny5.1qk6m.i
+cvdig4.1qm1vyw.q 1spxm73.8nbjl.8 5bm35d.1a9wyb.x 1n180w2.b82rr2.0 8fr3zn.4m7fs.t 14r3ooi.28w8du.7 11ghho3.mshs3o.g b8qn26.a79ja.8
+x7q9q8.7tnsi.v gdd7a2.7tor.f 4zb3yd.1g39p.g 1fda3kw.1g39k.e mvw3jo.13no5u.v 1y4lkhu.jfbtjo.j 1k2zw59.1bqxe6.0 1nuztdv.5zp64b.f
+10h8eax.11f15z.8 p567mm.1dpgky.0 jlt0cp.9ygxjg.0 e08fl7.6is1hc.t 1cl3e5x.8nbmm.7 1oo2zyk.7nvqu0.n 12dsse4.1a9wy4.n gqsnja.181pjp.x
+66og0m.fqbhf8.d nxymvz.1qqdyk.0 tf4qmu.87fdl.g 1abh8fo.a79j8.7 17d9n7e.9abd3.f c53sd.m1oyz.0 4kz7db.ib4hpc.0 ze954p.af4x2i.5
+qqr2t6.a7jt9.f 2gbsxe.1luninf.5 11l7ml0.a79je.d zo2pri.1nw6aa.9 wqrubv.4l60z.f xbn51m.1lc66.t xfklm9.4khyp.7 xqyvpj.1jhhfs.c
+gr6uir.12ojyb.v 1dnfaxj.95x37.m udcxnk.1bsk7k.8 z08by0.7towq.e 1h84h2n.1v1nk.w 9lsfa6.8pjt9.7 5w13j0.1r9az2h.13 ef6g17.9980e.u
+1cez0yr.95w8y.i 1m1w7pf.16ui5h.11 kalfm.fk5v.b 10vfh93.97zon.7 1129jha.fjmi.f b8vegh.25n6rw.x 1dn52tx.ei9b.w 1t7vo8p.f8wsfo.0
+6etnym.2ki04.u 27f9nl.jn4t.8 u9jg3j.dgru.0 7euo6.e7d5.0 9vwt3f.jttq.t 12fh2jc.afktey.13 bxvrsg.1bskbc.s 15jr0j2.js4st4.b
+1n7f7gb.9a3df.x j8n86i.9fwhay.4 17xrwly.ksru.p 1y49p61.1qotl.0 3fij6f.a9af9e.t 8f6lrf.cg94.p l7gkk6.2el25c.p 1l6h1qj.t4x4b1.x
+xivfa2.8qviad.11 pcht2n.1czyd4.f 19pig30.1lc6f.v czq230.euxln.n m70h75.1cxteu.8 qzam7d.abccys.13 9v9j7g.ns9v.8 1on6xu6.ei1p.m
+s5c563.1cztjm.0 1k9k391.1raoe.t h1eg7m.oibv.u 1nkwv53.jjbc.r 132kpa4.1akmc.0 13feccx.ks2e.t myflvy.cw7u.6 1s68cp8.1v9u7.n
+1mmt8os.1k1svol.g lpt1bq.j2kp56.e dqncfw.9blp8s.0 umjd5c.ahqd6k.l 1xhi6ku.9a3d5.o conogf.2hrth.v 191zph4.guzgeq.n 1inpgef.uopytz.10
+fqk728.2qa68.t 14t3px5.iyok.j w0qiwv.oz5j.r 1gxb6hz.oe9z.m k1sdlg.15s70o.g nvweo3.el38.f 170i2ku.7tmoh.7 1fln3k7.bhyc.r
+djnu0a.d23g.0 86han4.1uv0c.0 1g5c3ry.ki9ir0.t r8t86w.gks6.13 y2ry20.nsg1.l iasa14.1cxtes.0 9zrnw7.xrhh.n 16u0kxo.2s3lt.u
+nr53ha.9210q.3 svross.9ygwp6.t fuow0s.47ek1.0 11f1l2j.39snh.n 46qnfl.1gggc.y 1fgx020.1l0f8.8 zvefjd.16u910.f 4ipwqn.2hwt3.7
+pbxtsm.3zau0.p n2gzdk.fk4p.8 gtwf3.1vxcl.b 1tuzn2k.aot3we.0 1h5zt7o.4kh4hj.9.a jzbfwx.5nhd4j.0.a m8dyi8.1gjp1.d h2mfz9.2au56.f
+iucqb6.gos0.h 1fdw87v.2au52.13 84dc04.82lf3.n b2w10d.3389ic.0.a 1ox8ixq.82lf5.0 6ncpsd.82lf7.0 baw4fk.2azca.b 1yfqmeh.8mps5.9
+1yb6oqy.4jkwb.k 1e4ukgw.c8hz.9 1kq6mjq.1w3ifc5.9 g1uw9e.75veqo.9 1g7eek8.26ymic.8 16sb19x.5x45n.6 gy86v3.451gy.s 17poj5r.1uaa9.13
+1lgkkle.8mps3.b 1be78m4.4c2cib.t.a 1g5n1mc.c8lp.z 158yx16.4iylgi.h.a brx61c.1v9em.z 1ruzow2.2aqov.h 1gvndny.2atbt.11 45f5t7.1byuf.0
+16ibzfm.795r7m.j 1r7dayj.4spn8u.g.a 1oghri.9agpp.m 987g2.2b4nh.0 swwzht.1v9ep.k sh3d1x.6ri4oi.f aucvf5.2u23h.0 d9yuid.8mps8.7
+o1tg3t.e7e7w7.0.a pbns6u.181xtu.j 1fsvu2s.16gh0y.0 tzj0wp.1aasd.0 1teahmy.42xfs.a xxk24f.4fr1b.y 1bpi5jf.1gepq.j 17a1ylw.1qm7nm6.13
+bnymz.1qm3ra8.w 15es1ez.1qm3pvy.t smm50b.1qm3r62.j 10k7mb9.2bzb2.0 rm5dwb.8w261.b 1f6jvbx.en9k56.j zi0uel.208n9.t 1inzhv5.95t2n.u
+1q0egds.95t2p.0 yels7e.7v66g.r hf1ww6.104rcr.9 194gdh4.fkfq.j 1mcbqwu.8pd1b.7 1acvhrj.104rcq.7 2qpvo.8pd0x.k 1u47qpz.2b4oe.0
+llkwpe.104rcl.f 1x3tyvt.7x5e3.x jcvcno.cta7.b xz3m9h.oiu0.5 1yaymjf.17dely.c 1xbzrv9.2248i9e.0 dtizfs.1aasg.8 jcemb8.l6zg.13
+b2szeh.bgqs.f 4tqgrs.ilt2.7 u1dvin.ctad.13 suapkv.iltv.11 v6chy7.7zpcoe.h 1qqbb11.5uhxdd.u qpupai.1v9el.0 1re1u7o.1azban.7
+1tu211f.27j12k.n 1teexcg.mef7.9 1en1sod.1qm3qj0.9 f22rmn.psi21w.7.a 1ed20vn.4nk6ag.3.a kq1d7f.iy5ijs.n d95ury.2090u.0 gg6sh6.g4fy.9
+z8lrqu.7m83b6.9 eht6lh.27j2j2.0 1hubie6.hlg1.0 1hxgct.1gjpj.7 1z0ii5n.1azbb6.t duce70.1gjpi.0 f6v9tf.80boz4.9 1ta0bnz.15zl6o.h
+17b1ry3.2aqwk.a rgfgcw.cta4.l 1sat1iz.1if15.0 6aawk2.1w3ifbb.9 1wmypfy.7vu6iu.6 1px2tsz.1gjpp.v 1c5lgi6.1byuo.j rns00.bko0tp.13.a
+12mahi2.lmom.x k4vrkk.20dfb.t xusrjq.5x45m.7 1v0f7uv.1grvb5.0 1hhxddt.60gn94.0.a 1e0z5dj.l6hg.v 1btqfvu.nsqf.k 16bwqbd.1uy3a.j
+sryyqu.psprba.n.a 12m28sw.1if14.0 j83jlv.176w4u.9 1xlog6a.gmzw.9 37xmg.1dkci.4 1jlu7hf.1x9yc.l um1w0s.1gepx.7 1e52typ.1cmkf.h
+1p74g5n.1gj0o.b 8ipnro.1b9npn.0 1mecdiv.1v9en.11 7r6z1z.ejsv6y.z o8qr36.2g709.a 1ed9gfh.16gh10.f tijtnn.9teon8.0 1tkoxu7.79slg6.d
+13i7jcj.3ln96.t 15uw2jo.104rcj.d 1rwcxmy.ev0k.x 184inme.nsre.10 1xuzcx3.2berv.i 778x8z.bgqt.t m3kp5l.i7ps.0 bp7guc.46afn.a
+1cjzhhq.8mk76.0 gjmoz6.cta6.d 1e69jy8.104rci.d x0pys2.l69l.j feavk5.27j3ce.0 20ghh7.aiggt8.0 1kxie2b.4r7eg.8 vs405a.23nbk.n
+qzs8nh.8mt6n.n h5ujgt.109b3y.j 19z1kp8.8wiku.0 o5giy8.avllh2.8 wrawbw.109b3w.9 1psemnk.1t7slo.j 1sfxmov.9w61r2.i 1aeclwv.cw4yz0.d
+ghxbtd.11l8jz.m db3a9f.109b43.f 1vnxn02.4jkwi.12 1ecm9wt.16975i.j 1nwl10j.nmmds4.0 1v6r434.1azbaq.v 1thxqxd.e2lwn0.13 e01w1f.1f5l4l.r
+99v1td.6jufqq.q 4qmg79.baj5pw.7 dys5a1.87ixxs.11 a6l66y.2u4cz.0 p8nmg8.7vwcv4.10 ucux73.f1y0s4.b 1lksjzr.i7qn.0 vgpa1p.ai8cng.0
+1d0i0xx.g4hgpe.n l2ohvs.80owr.0 skly1y.ylkx6n.n a2toj8.d6qe30.13 ib2rxj.d8g78k.0 1aqrleo.3gnxp.0 1vm7v4i.1w3ifbv.7 1ee06tf.1fc9a3b.e
+y3pbgg.lwmw.a 14nnhwk.9247b.a e698po.a7c6no.9 1eli7kv.aquy20.j n0wc54.1co67.f 7jyft2.2batc.f ohm8jq.apum4g.5 1kxqc8z.16ml1b.7
+1mzzrjk.clnqdc.e 1ko8xmy.1x08k2i.13 2ong9b.14vrtqn.0 6owaiu.75vf6i.13 mus1n8.a5idvk.5 6xhojr.25btj.0 vnsdjm.8hwx2.b xxn7fi.2iq0q.v
+1i7rtmm.12x7v4.l 8q5aux.7v3ze.t 1mbdiym.1ijbgt7.13 1v2nigo.200vvw.p vwnzx7.145n99.z 1g3bxmf.cmlhri.f igmj2y.lmf1.0 1bo0b1n.kg6s0c.11
+swsbzw.8zpwkm.t 19ujcdt.1hcslhz.0 1phkcrn.md1380.13 138ngqi.io598i.7 fkjlsx.1aa3l.0 q2u7am.cyi706.r 14pts5u.1eeqp9.z c4c2h9.m1bl98.4
+vjer9j.61aax1.r gei13g.61aaxb.0 n9jmsf.atuf7g.0 atokcj.smludn.11 d9wzka.90t7gg.14 alpnwc.90t7gq.7 1z0luc2.b6tplk.0 kxmrny.7s9pbc.x
+1014yjn.1f5l4x.j yskulf.9ggjvg.0 7dice9.401lx.q nj3jhl.d6pt1s.d vvk3fh.1hxerzt.7 1in7d1g.8o564k.0 1f4log3.1c3r3.0 17ota7v.kxju1y.0
+17ax40f.c8j7.13 1whye57.c8jo.d 198fibo.13b81gp.8 uz92zj.azpmy6.t mg2pbv.2au5c.a 1o8j2s4.igg7.6 1ticjq5.nsrp.b 233ez4.1k1sn5n.h
+1uu60vz.evq178.g b3moi9.1hr382n.0 zmic26.kesm62.t pry9gv.7vwcu0.0 88db0q.mxh2pi.0 kf0idv.96jlzw.0 tkhmjd.wddrpr.w dchstm.16md0f.i
+m86d1v.1av7cs.k w0fpke.cnysvo.0 166m17d.1zkqp.l y2mqea.9222v.13 tnwi9b.l6zm.8 1sziplt.4jkwa.d 1916vbm.d5gu.r h31el8.hn84.j
+1wgozur.109b46.m s60irp.16qp8ec.7 184jsho.1ur6a.10 8grs13.ibxtze.d.a iv38qw.1vlu5.8 mxuw1a.ae39co.13 1sh5lej.21x97.0 1nqa5im.q6zeit.8.a
+10i7c7j.bf616h.0.a 1q1wjof.lbqh.l n01dxm.lbb6.e tehmqn.l5tp.f 18am159.801ffs.7 18qa78u.lbaq.0 1jpprfc.62o1t.j 1kx3avc.1mm7vhl.p
+ygmciw.4a9gxa.b.a nh4f9q.1gmgi.13 1hzndh7.1gmgc.11 ksj18w.1hb4j.t g9fr43.23bwc.0 182pown.1hqsyf.0 1e1axof.wrjiw9.0 n9pwoe.6wm7s2.9
+1smczw4.ea3s1.p 1mpbp30.9tgv16.t r14xgt.2qx0f.a 1lyc77y.9thlym.d 1qybp74.4lkjq.0 1bv8qm.16qqjke.7 1s4fo2j.1vi5ylv.n 1o1woqp.dhdy.f
+5vit4j.2u3i2.j 39txna.kt8u.t 2bpvql.13zg73.l qttwnv.qkbo70.9.a afd3gx.12jylml.k 1a9xnny.twlvw7.0 1d3jjlb.ojx7h2.f 11nn7i.2d8ns8.0
+rh6ug8.apcgoa.f axh6ts.1dtfzkn.g 1kg0704.pac7oe.0 1nndkw1.1rn86w9.l 3fs4xg.kqzzy2.0 13xad5a.18av6cy.0 vdron5.osh49o.0.a fvyzrj.2s86wm.t.a
+1mg0x0k.73czi.0 2l2uje.12xcxtf.10 1y2kv1v.yzqyqh.13 1xp8dkd.ys5v.7 1oh2aun.x6oe4v.13 w356v9.rjwhpk.0.a 12sdepr.1v6e0mh.s 1d94wae.1hf4slz.7
+ojfav3.tnpn75.0.a nlsj.nhh3.0 1pny3yk.lawk.0 1rpcl0l.1mlw5r3.3 11uw0rb.14gyud.13 1ox6eyd.baj1om.d t9lw44.2awgm.j 1gvu973.16qpnbk.7
+jt1at2.7a1u8q.o 1uvn06e.2d8nsk.t 136cer6.21nr8u.d n85vt5.932kl.z 15f3r8y.1hwhav.7 14ddphy.jxtczo.0 bjjzeq.lbay.m 7oy38n.l6p1.0
+ycgb7r.1nzd3e.q 1u562tq.k43bya.0 1gwx8kn.dhf72s.n 1itt0wh.1al18j.7 1sbmcqh.1vxitnl.7 ddy5qb.r72f10.h h7b5bv.1vzj3tn.f 13yliax.1vzj4nn.0
+1p90c7u.17au4uk.0 1rs8oni.15m3yw9.0 4afbru.1vzj4nx.u zjfvyq.196jkdd.0 ec19wv.1rnk0up.b 157qzfi.1ymyd12.t 1x84lrz.16qqjls.7 f0znzk.1njeunw.t
+wwtutr.gsglag.g 4w472u.fdd9ne.d 181l0ob.10f3oop.9 tocvj1.gu731k.5 1nzd6ms.1vycp7l.t 1feqygh.15xatcl.w 10b6nna.shetvn.e nuccap.sk0wx9.11
+18zw9os.15hy7.0 krl34g.4ndn3.8 1nqye46.12eb223.9 15w8y9s.1nzd3w.l 1uyfrzz.19vbiqf.m 13hyun8.ri5duo.j 1q7epqn.1hxxow1.l 1tivdn7.1kbdyy.m
+1yv0ws6.1hzxo1p.7 1dqs912.1p8ji9w.7 51avfc.1hbq2q3.t 12gxlqz.1sg8qa.9 ljgjwn.4ndn6.0 1ur1w8e.3p30t.d 1y681bd.1p94j22.8 k2ux3h.1f494wl.7
+1r5s6cm.23tis.d q6tsf6.10tsh2f.0 4rvt11.170ekjg.9 ghc0eq.1jqnprz.n n3et0m.67jgzd.e za51ev.cvbl.9 1fbmbfz.1gu86g9.h 1y3zu9r.20o0vr7.0
+133or6k.a28ceq.r 1cndss6.1tuoy2b.n 1fyxhl1.mpe3pp.9.a s3r0lj.aiggsy.0 hh6ene.75bpmc.0 5uhlnh.2blq5t.9 ic5n1u.95nbdg.0 1jnuhmc.21aj2c.n
+1kwlwse.23rb15.t 1kevvsw.9w5yvq.0 c148va.240juj.0 3zq8cy.1ejmc3.0 16hsgut.bmwtxm.12.a 1iqv3id.nvo7hz.7.a 15myzk9.ohzgt.10 1fxl6eo.nyrdry.i.a
+1wr49w1.85l120.9 p98raa.kf361t.7.a ei9h3u.8mjufi.0 1u0mjbd.6lf42o.0 ycufn.9b4ls4.t 1fa2bo9.13qzr6.q 13uw7fq.824dzk.13 aie0un.23irh1.l
+nmj66s.7k4yio.f 13q9ghx.72s4u6.k 1sjur2h.c3ik5e.7 19u21ta.b9gee8.a 1xh91hc.zqfl9.f 1prsw80.1jwk3oh.h sro5w4.7w4al.b cwbjcd.1612o8.j
+o41kwl.ugofwz.10 1sgh23c.ssu9m5.j 1uorndg.sh0lh9.7 119bwjc.12v8mp1.f aoyu3v.16inckc.q 193285g.2qo08.t 6t9396.187ew8.7 1t6ex2r.ojyce4.3
+7lb7fo.2k4ho.9 npx3hj.2jwrj.l lgvn3s.e8ff.5 1g5rg1a.c1ik.0 1467jec.4eudi.n 8os8wj.14shfu.t 1vfavar.1v3gm.v 1f4r1vo.1qmawr4.0
+tajq8d.1vogz1n.0 1lxl9zn.fcth.t 16jht2y.mi3p.s 16l1ts8.br8e.9 cbj53p.115utb.b 1gebi3o.1vogyap.n 3fzh1m.16zdav.b 472kaj.6rwnng.0
+1cf4wuu.8nbmi.f mjmtmz.31690.k 1voze71.26fqcu.y qoa97z.187ewd.d 1g4xbcg.1vo8f3t.f 570440.1yd9g.f uj2vty.7nivoo.13 259k14.1v60a.9
+1gbz14m.bksv.n e5wnx.85qj3.5 1cy6l39.gv19.0 1p11yws.85hyx.7 1v9635c.1qm6bga.o 8tm3q4.1oy987e.t 1wfkjb4.1hd2sl.0 1rva8db.gavy92.z
+1nh9p1a.nc7s20.n 1e9i2pq.ilp9ea.r aaxrfp.s67nfd.g 1nfqjao.f0yjt0.r 173679x.ytcukh.9 1sto0uz.19dgeg7.0 foc5ks.2ke7p.a 1mhfbu2.14vdobh.11
+z7pz43.1u4te.t djco0o.g5rl.8 1v8ikea.2ax8x.f 1k52b9q.jozi.l mpdxbd.1gvl9.7 1flppia.2aqml.q 1xfam4o.2b2wc.0 7056qj.2asiv.d
+75p48a.9f5vp.d 1bddbli.968ld.l jtrfio.f7go.x izdh4w.1k11i8.9 1j4497n.1uaa2.13 1m7fw2y.2bsxx.a 53ynaz.mfnf.z 1csino4.1uaa3.0
+1bqv1ha.2bby5.y 592php.d5n3h.r 1r5zpju.96vvj.f vztfh2.4l2ir.d 1xugdti.dl9h.y rmmors.4l2j4.0 1i3vefu.2bsxu.p 7hserw.n2s1.7
+12s66t8.1v9e9.b 154kuno.hhxc.6 qfgurx.euro.13 1jf26dh.g88v.13 1d7zqcn.14g822.11 1w6n3es.82kyo.d 6upuc5.d6pt0e.r sveizi.l6p9.p
+r0uact.bj55dx.0.a 182lwr6.g2l3.p nhoish.8g9hck.s sqxwfy.g1st.t 1izburc.t35o.c 1ns8pkz.2bsxt.t 182ep0o.14vdocl.u tsgnb0.8vbtrq.9
+5dvglp.cxhu3m.0 gjyyjr.7vl6b.w 1jgg4bp.jqeh.f 1n0xzia.14zbv81.j 1sn82ct.20d9l.c jdn55x.1u3og.11 1da7i38.1xt16.f 1eu97zm.bt99mw.t
+pv5w0b.fikf.8 1m0qa0.jiiy.14 1ounqli.9ay62.a 1c0w4gb.2jyai.b 1au8fua.2964f4.0 1uskp23.n22t.0 s71e4c.27ulak.o 1i2oykb.6lar2q.10
+qic4rp.p2j7.12 1pzkp36.jvz0.y 1yvadhy.fjm5.7 h9hzy9.2qo06.f 1yonrxg.24nf6l.q xq8h7n.fjly.0 hzxi5v.8cyu6w.9 1lgpgxs.9m2ucc.n
+11q3vfx.1vji8.7 1xkeyqv.gtug.j 1604fpb.9ajpz.n aqrvlx.62gas9.0 e25ams.ej6k.0 130sj3p.jn68.v e71ygu.kmf1.z vuss2j.8wnsdi.13
+y99vt.lq8w.l yjnkvo.7k8yq2.f clsodj.f30k.m 66i3q6.fnlo.b 1k7a5yt.1v2t1.5 1jk5hoa.29pef2.13 1mw0u9m.3oeiv.n 1g9chel.2keum.n
+kxluik.4kidn.0 1heob08.18fjf2.8 1j3uidu.8jfci.a 1p6hpxi.1v9ux.d 7gnca2.20l74s.e 98fcv5.14sijz.13 1ehzj9a.4ki62.f tpxysf.gon1.9
+19ak0g.9a82m.a 1g65mi3.9a2f6.x 1drg4vj.2keun.v gqexe.1atchf.c 1yvzzro.1v2y7.s 9wrlqe.739agw.12 nvep3f.z9vuu7.7 5f730g.4uzvt.0
+gml11r.17nkri.13 e7agqi.16z9vw.d zt3zo7.3y93n.9 1p1s1la.1b5e5vk.q j72y48.9a82l.t 3i7rf3.1d4rz6.a 4s4jwy.161svl.i 1qu8g9t.1hfmax.g
+wif7gm.ej6t.r jjek60.4uzvp.x 103o9vg.1fzyg.f 1tjcguw.y8kc4t.r 1ysqt49.6z9mtg.11 c7s3qk.13zk2g.8 13et0pd.2fla6.t q3timc.1v81x.t
+1mrvtm7.2ahjvb.j 20lwbo.q7bjhw.n 17sa085.1atrb.j 9rjytw.1w832cd.7 dhsfhr.p7qw.o 1nc9vnx.23rawr.12 8b7ss7.pj0jb8.0 w7u1pd.297p78.n
+14460g8.efomv.0 x6aa7l.tt1cxd.g 1jhdd72.76rjje.3 1khxfpt.960e2.t 1aqnov7.6989u9.p 1kx4vvk.gavfyq.j tovbto.1rk975h.i 17ota0j.efojj.11
+xaspg1.tt0jfz.m ltb1zh.q7f9ak.0 1vs3beu.1q18viw.b q1ytui.tk9t9v.0 1rj02za.t4oimz.a a0h630.ksbqxy.0 btb069.1qm7wwm.9 1ccvmgu.e1dis8.8
+1f7l56p.gb13me.h 1f25yyn.1vnrs.7 5rdedj.1qvyrda.t 197xcni.1b5e5tw.n ou0xwj.7tqk7.0 1j8suhr.1cypvi.g 9srb21.804ys.x 1v0sxhf.1qm3qhw.0
+ogs3nt.12q10m.v k1wi6.2bzau.0 15xyx8w.6mk6.t ydt7j3.7umym.13 15ofen0.l1gb.d sxg0y.evxv.a 4vlskg.64gwq7.f 1650d2t.1azbay.j
+1vtjoke.14ayon.f cp7wc0.kw5qbs.7 2s40o5.924ds.h dg772h.xrhnb.0 18bxjbs.l5g2.l 16tzzqy.2ay4y.t pneu38.1co06.j kqa4de.1ob1b4.0.a
+11ssb1u.1azbbt.l 7x6geb.7zmusa.t 1718xl8.2azce.0 5lmta4.lv4s.0 1ied498.o91h.h 38td50.2azcl.a 198axa8.14ayxc.b 9yez8u.e68v.l
+1rg3yji.2bnva.0 ciz09m.lmf0.0 1y54npy.2bzar.7 bfupei.nvo6s7.7.a dpujxu.278tna.o gv1rbj.1zwu0.9 8ifh90.ljlg.9 gxw77z.1yru0.t
+ml58lk.2aren.w 1vui0fb.1zwtz.0 uwnikk.1d5xp6.k tr9itb.1m4rra.0 itr59r.g2pr.13 50fwir.169uan.t kffu0r.82l3o.0 3tj1oh.1f6935.13
+1yl12wn.1j84s2j.p rw22aw.66qf6r.t 1xbyz5n.6aafkz.11 dikxqm.lv4r.0 b3gn7s.10s1fh.9 akiqh1.1zwvj.0 1kv7dms.1alujy.11 zbn2jo.8jheek.0
+hhtcjb.170ed02.7 1jiswqz.2vkv7.0 2r2c0o.4dcbp.0 1j3ga0j.2au853.x 1y1bl1m.2u3a5.8 10hyhww.1l2wps.n 1tgo5sn.1rhboub.f slnsj5.1vvgk.f
+13mcqys.9yhwms.7 1tes66a.4cj94.f hyodtr.1qm7jc0.13 46wcex.2j7os.3 1pk92w8.deqz.m fhbxng.fij9.f 1d2fqcu.30vhb.8 1tsyza9.1vjmn.l
+105xiam.9a2fa.0 1meu4uh.9cnrm.d 15sgt35.jeu2.f 1woplrn.o3d3.9 1394i9a.e8qj.v 1evlxy5.4um3f.l 10x663.1qwhiz8.13 1pwohnv.16zdax.z
+1lmbs4e.1uwr9.0 xrj360.ejeo.0 1oiqh9d.1aen62g.q 1kwz9f.f2kpcs.8 1fpwjwo.df4b.w til6ih.1uaj0.0 6rabdf.iebn.7 1p5cxne.1xmgo.t
+qejeqs.2j7oq.n ddohxk.zybe67.7 1kfl7vi.1vtt7.0 ivwwe6.1v3gc.0 k0u736.1xtib.13 1o7ubgb.5uejvh.9 1hg5bcf.1v71i.f cersg8.1v3gh.b
+7q84d8.c7h5.y 4i13qs.1x0v07u.f 1215anr.1715ybs.7 1dd9vd3.2193kkb.11 1g86laj.1ax2k2y.k 8z93ei.u1tt4j.j 14j14oi.1u7oa6n.l 1yfvuo0.16eh5ja.t
+1isy5nb.1x00y4a.7 xbjcvx.1b91ftg.13 1glaek9.1a4mdck.13 wjkm7b.1kf1bp3.j 1wpwz21.20zscl3.7 1475n4k.1db6bsv.p 3h9prc.13ce9o7.7 3p3qvj.1mokt5z.r
+14imkww.rtuuvz.13 1toms7o.16ve93i.m 1t06cen.1exld7r.r inmmob.nl2fjc.0 o5xesu.1dc5grh.8 1ee5v77.20kug6r.13 15vs582.1sl47m3.o pnn5fu.1agitq.f
+ercae.btg7.0 1sww7c5.7u7u2.m xoz9da.aot16c.l 1izvkkb.1zeqts.t 1q2cmv2.93evg.z sg4b5m.mmn4.5 1px8hxt.tmr0.b wquli4.8masq.b
+liz4qn.icza.y 1lq82hu.87eqz.0 1vare01.4kk7m.l 1yhmq4m.1175i8.t 5nvh5m.961uj.9 1ed2c6b.7udpt.p 14q8sxt.29e6fs.0 in0rxh.7udpo.m
+1w08i57.bgfg.d 15j9132.9tbgio.v 47pmbl.1c85gi.t rp9d0n.8778js.t o05e7y.1x9r1g.13 j1g452.22pdio.j 85eony.1dr3y.7 bvy1zy.2yi3v.d
+39mvua.1qmdn4i.g 133ont1.18nsx68.13 1tpcv8w.2el5xa.f 1qhecke.c8be.t a8b3q0.7mjr7.11 1ysaukq.lpo6.7 3wnoe7.1qmax32.l b5b8b6.mb75.0
+1g9b2fw.xwx2.a iphia3.16gptc.h 6q8ksx.1u9sa.p yop2a5.4ki5i.12 19mjwy5.2kanq.q 1ndald8.ybul.t 1g7l7z4.193zid.z 1dywgeh.8xmemi.c
+puqb2t.di0s.w 1ezj4rl.9270a.0 127x8wh.kq79.a 1uz0qpu.ge7s.0 tghfc0.ksww.v 197oqt2.1x9r6g.9 16ecuem.16dv9i.g 1p9hwq3.1qtknc.n
+52gk7i.8xm4ms.14 bm7mjh.d3y5.h 1bputl3.mjpu.0 ihik1j.m0wy.c 1t89gju.nfk7.r 1chdl52.9p0pv.9 1vsk6nm.93eov.11 dli34c.9w2esc.0
+4cezcj.1qmdnkc.t 1nytp6j.1jkx5s.0 flv4ca.1ajbs.9 1epkt6c.1zeqtk.j 406ufz.2y5qb.11 ge05fb.1rgqo.13 zdsmm6.7mjqe.0 v0f8wx.mdzv.0
+1iyf7sa.llyy.8 sho3eq.1u9so.v 1qv47f.79r0tk.13 afzs12.5x0k4.v 1cmm31c.1t1ce4p.9 1cc0on2.1xkq0q.0 1xvp3ax.1l5cto.t 1s8zwev.bgha.a
+1x7zvc9.bqm4ek.9 1jaxrsg.mmce.13 1pimdc9.16dv9w.0 1cxgvuy.827ru.0 m2eymc.5seb21.9 tpdtdq.9an6q.k 4ppu3z.cr75.f k4pb1y.15mwnzx.11
+nwzswc.cdmr.v 1mq55oc.24h44.0 1l2icnu.ul8uwb.12 tkws7e.1vjpb.7 183x9jl.koju.13 w7l4a4.1x9r5w.d gx4ai3.gomflo.13 1qlupch.8dycpk.0
+kmsbby.647k1.c 1pww4wa.1ck51.l s1at8u.28aps.11 x2rwis.pcf5.f 1wutdas.4ki5f.x 1thtxwf.4kia4.9 1frhx5k.cxzi.j 1kgdpkw.1gl9s.q
+n3xzxl.1qm2lt6.13 13gul5h.lsct.w ts6sgg.fbpui8.m nuyip9.4ki58.j vf4chr.16jqsc0.f 1olqq9t.b8uyxq.x 1w8gwig.1ui8j.k vrbz0k.93ehc.5
+h5bvm.28lhai.v 195pdz0.cymf.8 16o0t4v.1r28q8k.l n87lyn.cyqj.v 1tf4y4f.j08ess.f vpyisx.etcj.t 1bt0o9n.7uv5v.v 15ypeny.q8xac8.j
+15j75mk.86ta1i.0 13wszxv.931d88.0 16eeguj.i9c4.t 1o32gn6.17jle4.w tdbkb9.fjy1.13 1jz95ht.m3pd.g 1uu6jb5.edv2b.i mosbg8.17ezxg.i
+ioxqy9.eia8.r 17tnmmm.932ct2.x 1ogfcrw.aquco0.p 1bvt5qi.1snyj.w iuaksy.7uf1o.0 gmo2z5.8wpkru.0 sec0y5.8dycp0.f w6r10y.d67m.w
+1ec8nx9.edv3f.0 j8g3k.frqk.l 12o0bvr.1x9qyc.5 17n6mic.cgqi.7 156yi7h.bdvs9u.0 sk3pr3.1wvyrk.n 1v5hwmq.1b3190.13 1wu7gp9.kk2y.y
+1inrez6.pc82d2.x 1obratc.icia.12 1c1694l.bt2k.t 5wcxfd.134fxt.z 18o58yl.7mjq2.s 1ncer5u.edme.13 1fl8jbk.7a6tpk.10 19a08kj.tmu3.p
+87twy8.1kthp.f 1jqg4ws.1bpq6m.u lvj4vx.4e5h0.j dog5xs.78g768.7 15mlkkm.hj9jai.10 1ycazzt.7n0x8.0 1c1n6xt.koff.p 1e87a1u.7j5zew.i
+m5fxx0.91pnh.r 156dd9h.1vso4.11 1buy24n.1o0mb.0 5jxw1j.26fq7w.j 1t28jv0.kpyy.12 1pflbew.1ipsj.0 gd8m67.1cg3lbh.0 w0u5eg.13tefn5.0
+k4ceyh.xsi9vd.0 try7v3.f66shu.d 1p4w295.95txo.k h84ob6.tk5hm9.0 1hxlx16.c1b7aq.b 10rbnce.mt7h.t xtla35.1b8z5.10 19k185j.rrej5z.7
+6sv6ub.kshk.t 1o0pev5.1zgx9.n 1gx8wg4.60sb1.l 1n5st95.l5yv.0 1z0k965.hvtq.x 15bm2o6.atgirm.b 4gy9w8.1dtoh2p.g 1t85ty8.mefk.9
+1gpsamk.1u23aq.7 q6poqm.mefa.0 2winb5.132od0.13 2m4qjb.1c5et.d 8phagg.26you6.t 1fl3gsw.20aln.x skfiyo.8zdnh.d 5gzjk1.7k864w.n
+n2gw0o.95unl.t 1mq1eih.2bxhl.f ecd38d.hxey.7 1e209g0.7vlj6.8 1qcdj1e.32eod.0 4l1x8x.l6l3.m xggcxy.ksi3.o 7a12uf.2bqls.0
+7ntefj.60sb5.g ak97qn.1gvxj.13 1k9qv4u.ksi5.b 1237qzj.92zjb.13 x6dc2j.kswp.s 11mp8gk.8ki2o.9 18r1fzu.1953ga.7 n2ax2x.1mkdgw.e
+1xqphll.14ee7hn.0 ywnkx7.1u23zk.0 7lf1lf.7wtyj.0 2dhd0l.169764.13 wlklge.25nq40.0 x8jkcf.10t2nx.0 1aa0uu2.911m36.13 1twijgg.ljne.0
+1by5tbn.9ddrj.l 1oo29dd.8hhzlo.t 1a0wsve.1djm2.x 1vrbucf.1sdeiq.t r8n3r9.avmw8o.12 1iyxv9n.1frckz.j hlldt5.95xy0.11 1l28pq0.13pffz.12
+wbc7dx.1720wx.n 1myew1l.1mnl3hj.d pqtlrv.1frclh.r si739h.23tss.t 1ugy3pt.1hjq4v.b 1r6wwpo.932hb.7 158nd7f.32eo5.10 cit5o3.lwmi.z
+1wg7gsl.n8hj.l 4l8t3t.15zuxq.x 1k36e66.1gj3v.0 1uye7v2.18srnv.c 1xhs2yp.7vysu.z 1yvj2rj.932lx.0 1yot8i8.1atcmu.0 1wtim2a.l5fq.7
+1dw84pz.k43cgc.0 16gxlmf.n1gicm.0 6wve95.n8iq.e 9ladf7.mr4r.s uhz4g6.1mm9zi9.m 17brf3k.25na2s.r 1iy4763.2l355.0 1ckll09.22751im.b
+7p1a08.205nqnh.9 10zxnqj.1zqpkyg.13 innn74.vbstps.j.a 1y97zk4.1zi0r2y.m 6s2ewe.3556vec.13.a aj4xyw.20hbnmv.9 1tq1suu.34zy1gm.n.a 1by1b7c.34eoeeq.11.a
+ha7inj.1zqpkz0.o 1rgxw1z.21txjqc.7 1dbjgms.21fflrf.f 16c4bay.1zqpl0y.i y0ssvz.223d566.h rh7jxf.1uyns0f.h 1ok71y5.1zqpky6.f tobm1e.1tuoy17.0
+khl8ju.1f4uasn.7 1j2nyuj.11c3oq.7 172spy7.21fflq1.c 1u147qi.1zqpkzu.7 vdgkct.m7u2.9 1dov8m0.2194j7j.0 xbyo2j.1ecphjx.e 38p6yz.21fflox.n
+1l363aj.21fflrp.0 gbqrfr.207q5g5.0 1e40m5j.1urmffv.0 1xma322.1pqpfl4.v 1qskd8f.1zdmicg.l oddv5g.1pflzmi.0 nhr391.21ffltd.7 100rs7y.1zpqr08.9
+b4of8t.20l5zzd.i 1m6bd2d.1zps15m.f 106wkc9.1wxpimq.13 7lxb56.1tuoy0d.11 1h5xqzz.2bw4kt.11 1qcla6z.1yakncb.b e5w537.21fflod.k en4nkn.205nqnr.13
+t2g8rc.21w5ajs.g 62gxvy.1otqci2.m h1qkmi.8p0v2g.f mzzomq.1t6isoz.0 1bmmb9i.27d0q8.t 2pw301.ajov26.u njzdoj.19svw4l.t 1dvc7wk.1sxjv2h.0
+1c4fcpx.ajov0s.0 1i4ik6i.8sh8yb.0 aakepl.ajov12.n vjkkxq.c58ljm.3 1w09dvt.adas38.n 19tm1nl.12bfaf1.7 w09623.ajov3a.0 17lrbjz.9f2qrs.8
+eclz0v.vv80jx.n 1xj6dkr.9l9y2c.h avqhwk.bn6nmm.p 284zr0.dpe9my.7 a6rf45.6myic0.b 1mu4vot.2dau72.3 43suf1.bm7c64.7 vig6nh.6sr4ha.0
+bz5plu.6ykalq.0 hhitz5.bn6g4c.8 1cuwepf.bcfsgu.9 w6m0sd.a28cd2.0 858tg7.bn6zoi.13 1lav8qa.epm5va.f 1415wbs.hant9o.j 1pyjjhh.bkjevm.q
+aq9l5r.du4mgm.j 52wpw7.5r71gf.0 1syhn5c.9dfre4.0 6xr9be.5qxay3.a 1k7z2ru.6bbmw9.12 77hsvy.22fwmu.8 q05zz5.949gtu.b 1c48keb.2ep0hq.0
+1quvyw7.riewmo.c 17z9ncz.dlfd1e.e 1wdcmhs.8ux8f8.0 1yyhmw.x3bv6x.5 1tke1ob.7glp8k.0 1h5f194.x3bt29.13 a8549a.1jbk9mj.t 153i4yh.yredq3.r
+1aod0cv.2b8gcr.13 nmx44g.14jit77.t 18astsd.74w4x2.9 15spw1s.60c0un.13 11sbebz.ajov2g.0 kpvbws.m8v2uy.k hduvqe.ebgspi.r 1d027ye.2cbqkf.l
+1i7tkec.1l88cdd.13 ue5ne1.70675c.h 1y5f4dh.2br7kz.o 1o6h95p.sbzb4d.3 1f45ifd.zz5vxd.p 1hu5n7o.1gv1on5.s nal24y.1nsyink.b 11w6qex.1753aag.y
+kn23ui.s6ecjd.t id84mb.1k74m1b.9 dfinod.1mrrn0l.p 1ldv73i.1lhtgvv.0 1ppijfz.1nsyin0.0 15cl67v.1ms75tj.b qgwpbr.1guyiex.c npje1z.1akl0nw.p
+135mfu1.1nsyimg.x 9q9tsf.1gv1oq7.z 1emg0v1.107cav1.10 xb6wcm.azm3y8.s nhe0v3.rqmy8p.q 7qq0p3.129hbn7.9 11ldbiz.1nsyioy.b zlccah.1mrrn01.10
+1u4y31x.6udlsy.u 1go7krv.13yutvh.5 dl99kq.wf31g5.p yit70w.1z15cje.w shmxmn.8ix5iu.w 13z4yuu.8cmhe4.11 101ctzz.20jwjyp.s t2aako.ejsr0y.p
+g9fh4t.hcs81q.x 160rhjm.ckqmo8.0 htdqvz.u6i5rv.x rp85he.tcy9zx.p gp6fe6.agmsmo.o 1l2hj14.1mrrn65.t 1nnfix3.8ddhkq.f 1mh9v33.cqvzdk.j
+ntdwi4.2d7z5s.0 142yf98.6zx7ba.r olqsdh.a154qq.y do02lk.1rjrye.t 6eput.z3bb9x.k 1fydl42.hk3f5w.p lsl8dn.8kmzs4.p 22jhzq.gmi5jm.p
+tpah2j.d63t92.7 ffx57x.d5rqt2.o nb9k3e.erusy4.d 35yh11.d36sbq.v bh82z3.1gig0tl.t m6s31h.1gifzuv.7 tx11rg.6awgnj.j 8s74ph.h77uw4.a
+1dyhyc9.1gyv1iz.d 1mbhs3t.9pxhey.13 sjne7h.8q69wz.a 8d9otz.akdre8.0 1l2fgni.7dz5bq.f 1cliwfh.98j7t0.n 1sql7pm.c1mcdc.x 1p7cgax.8bknt6.n
+x7ugo8.eeidxa.f 1360t4c.bo1r7c.k 1ag66j1.288ozw.c kw78i9.288ozy.13 18993qp.ata620.p lv8w3p.7xt31o.g 1xdfi7z.b8b688.j 1ghipe3.7bxwcm.x
+9946ra.7vq8uk.u ef5o5j.1p6usc.7 1jvwamh.i91p18.g cng4lm.1ms75s5.0 1l2lcjw.l5zdt4.r 197nb63.l5zdus.9 1v8b0cn.1l87jir.9 1h1nj02.bo1w40.9
+1istv6e.cn3ftk.p syi6xu.bjdko0.r b2ymjv.7zxp1q.d 5zjp6d.834u3o.9 1mmssf2.6c1sef.0 1o0x6m8.tnqb17.v q4dz3w.rp1xsn.b uml5zn.xt2d4b.11
+1ezu5y4.1ms2tt5.o hr0my9.wf31fl.o 1ngadv3.1ms75t9.p 182c71.rhykrm.j n605fz.nk12me.p 1e25zqj.un380d.l 1sjkrol.7zxp0w.n 142ub6u.1mrgg5t.x
+73xzp0.1mrgg31.q 96ijih.13tcqkt.s 1cf0c8p.7xz05c.0 17yejbu.cfabfo.b e6t66u.15x9a0n.n 1vvgo5w.16s6830.o 1nv1gin.12wtkg5.7 8616ta.1gocfy9.t
+19hffuc.7zxp0c.0 8b7n36.1ms75ud.9 tq28th.14g6ket.t fnshoo.1gig0uz.d 1iobzp5.88vnjs.v soqd3.2ckauv.0 1g76k8w.1916vqs.p cbkygw.f30g1w.b
+19jn4xs.giml9g.h 3s01t6.x97len.o 1f0e02x.sj0z87.p 1d0omyi.tohyzd.0`);
+const estribilloDe = song => song.fijo && ESTRIBILLOS.get(huella(song)) || null;
+async function conEstribillo(song) {
+  const e = estribilloDe(song); if (!e || e.apple) return null;
+  try { const t = await jsonp(`https://api.deezer.com/track/${e.id}?output=jsonp`); return t.preview ? { ...song, url: t.preview, art: t.album?.cover_medium, desde: e.desde } : null; } catch { return null; }
+}
 async function findAudio(song) {
+  const directa = await conEstribillo(song); if (directa) return directa;
   const a = artistsOf(song.artist)[1] || song.artist, q = encodeURIComponent(`${a} ${cleanTitle(song.title)}`);
   let net = 0, casi = null;
   if (APPLE) net++; else try {
     const r = await jsonp(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&limit=10&country=ES`);
-    const hit = pickResult(r.results.map(x => ({ title: x.trackName || '', artist: x.artistName || '', url: x.previewUrl, art: x.artworkUrl100, year: +(x.releaseDate || '').slice(0, 4) })), song);
+    const hit = pickResult(r.results.map(x => ({ title: x.trackName || '', artist: x.artistName || '', url: x.previewUrl, art: x.artworkUrl100, id: x.trackId, year: +(x.releaseDate || '').slice(0, 4) })), song);
     if (hit) casi = { ...song, ...hit, year: song.fijo ? song.year : Math.min(song.year || 9999, hit.year || 9999) };
+    const e = estribilloDe(song); if (hit && e?.apple && e.id === hit.id) casi.desde = e.desde;
     if (hit?.exacto) return casi;
   } catch { net++; }
   try {
@@ -2909,7 +3093,16 @@ function draw() {
 }
 const play = async () => { try { await au.play(); } catch {} draw(); };
 const pause = () => { au.pause(); draw(); };
-au.ontimeupdate = () => $('bar').firstChild.style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + '%';
+// La música arranca en el estribillo; si el trozo se acaba antes de los treinta segundos, vuelve atrás lo justo para llegar con un solo salto (y si el estribillo está muy al final, entra un poco antes).
+const desde = () => R?.song?.desde || 0, oido = () => Math.max(0, (R?.vuelta || 0) + au.currentTime - desde());
+function alEstribillo() { const t = desde(), s = au.src; if (au.readyState) au.currentTime = t; else if (t) au.addEventListener('loadedmetadata', () => { if (au.src === s) au.currentTime = t; }, { once: true }); }
+let sube = 0;
+function suave() { // Entra subiendo el volumen en un instante, para que el corte no suene brusco.
+  clearInterval(sube); if (!desde()) return; const s = R.song, v = cfg.vol / 100; let k = .1; au.volume = v * k;
+  sube = setInterval(() => { if (R?.song !== s || !['lee', 'play', 'cierre'].includes(R.phase)) return clearInterval(sube); k = Math.min(1, k + .15); au.volume = v * k; if (k === 1) clearInterval(sube); }, 50);
+}
+const repite = r => { const t = Math.min(desde(), Math.max(0, au.duration - desde())); r.vuelta = (r.vuelta || 0) + au.duration - t; au.currentTime = t; suave(); play(); };
+au.ontimeupdate = () => { $('bar').firstChild.style.width = Math.min(100, oido() / 30 * 100) + '%'; if (R?.vuelta && !G?.phone && R.phase === 'play' && oido() >= 30 && !au.paused) { R.agotada = true; au.pause(); au.onended(); } };
 // La letra más grande con la que cabe: prueba tamaños repartiendo las palabras en varias líneas.
 function medirPista(h, palabras) {
   const ancho = h.clientWidth || innerWidth * .5, alto = innerHeight * .25; let px = Math.min(150, innerHeight * .15);
@@ -2924,12 +3117,12 @@ addEventListener('resize', () => { const p = R?.pista; if (p && $('hint').textCo
 // La pista va enseñando letras con el tiempo: en móviles cuenta el reloj de la ronda; con la voz, la música.
 setInterval(() => {
   const r = R; if (r?.phase !== 'play' || !r.pista) return;
-  const n = letrasPista(r.pista, G.phone ? (performance.now() - r.t0) / 1000 : au.currentTime); if (n <= r.vistas) return;
+  const n = letrasPista(r.pista, G.phone ? (performance.now() - r.t0) / 1000 : oido()); if (n <= r.vistas) return;
   const { chars, orden, es } = r.pista, ver = new Set(orden.slice(0, n)), nuevas = new Set(orden.slice(r.vistas, n)); r.vistas = n;
   let html = '', i = 0; for (const w of chars.join('').split(' ')) { html += '<span class="w">'; for (const c of w) { html += es(c) ? `<i class="${nuevas.has(i) ? 'new' : ''}">${ver.has(i) ? esc(c) : ''}</i>` : `<b>${esc(c)}</b>`; i++; } html += '</span>'; i++; }
   const h = $('hint'); h.innerHTML = html; medirPista(h, chars.join('').split(' '));
 }, 200);
-au.onended = () => { const r = R; if (G?.phone) return draw(); if (r?.phase !== 'play') return draw(); title(L('Últimos segundos', 'Last seconds')); draw(); r.tail = setTimeout(() => live(r) && r.phase === 'play' && finish(r, L('Se acabó el tiempo.', 'Time is up.')), 6000); };
+au.onended = () => { const r = R; if (G?.phone) return r?.phase === 'play' && performance.now() - r.t0 < 28000 ? repite(r) : draw(); if (r?.phase !== 'play') return draw(); if (!r.agotada && desde() && oido() < 28) return repite(r); title(L('Últimos segundos', 'Last seconds')); draw(); r.tail = setTimeout(() => live(r) && r.phase === 'play' && finish(r, L('Se acabó el tiempo.', 'Time is up.')), 6000); };
 
 async function fetchNext() {
   let bad = 0;
@@ -2963,9 +3156,9 @@ async function round() {
   const can = cfg.modes.filter(m => m === 'quien' ? players().length > 1 : m === 'ano' ? s.year : m === 'linea' ? ref : true);
   const toca = tocaPrueba(G.bag, cfg.modes, can, G.ultima); r.kind = G.ultima = toca.prueba; G.bag = toca.bolsa;
   r.ref = ref; r.q = r.kind === 'linea' ? L(`¿Es de antes o de después que ${cleanTitle(ref.title)}, de ${artistsOf(ref.artist)[1] || ref.artist}?`, `Is it from before or after ${cleanTitle(ref.title)}, by ${artistsOf(ref.artist)[1] || ref.artist}?`) : pruebas()[r.kind][1];
-  au.src = s.url; au.volume = cfg.vol / 100; r.bad = false; $('hint').textContent = ''; r.pista = r.kind === 'titulo' ? crearPista(s.title) : r.kind === 'artista' ? crearPista(artistsOf(s.artist)[1] || s.artist) : null; r.vistas = 0;
+  au.src = s.url; au.volume = cfg.vol / 100; alEstribillo(); r.bad = false; $('hint').textContent = ''; r.pista = r.kind === 'titulo' ? crearPista(s.title) : r.kind === 'artista' ? crearPista(artistsOf(s.artist)[1] || s.artist) : null; r.vistas = 0;
   if (G.phone) return rondaMoviles(r);
-  await say((r.n === G.total ? L('¡Última canción! ', 'Last song! ') : '') + r.q, r.q); if (live(r)) resume(r);
+  await say((r.n === G.total ? L('¡Última canción! ', 'Last song! ') : '') + r.q, r.q); if (live(r)) { suave(); resume(r); }
 }
 // Si el audio de una canción falla, se cambia por otra sin gastar turno; tras tres seguidas, se explica.
 au.onerror = () => { const r = R; if (!r?.song || !['load', 'lee', 'play'].includes(r.phase)) return; r.bad = true; if (r.phase === 'play') swap(r); };
@@ -2978,7 +3171,7 @@ function swap(r) {
 function resume(r) {
   if (r.bad) return swap(r);
   r.team = null; title(r.q); phase('play');
-  if (au.ended) { au.onended(); } else play();
+  if (au.ended || r.agotada) { au.onended(); } else play();
   listen(alts => hearPlay(r, alts));
 }
 const openTeams = r => G.teams.map((_, i) => i).filter(i => !r.out.has(i));
@@ -2989,7 +3182,7 @@ function hearPlay(r, alts) {
 }
 // Alguien ha gritado la palabra clave: para la música y espera el nombre del equipo sin hablar encima.
 function stop(r) {
-  clearTimeout(r.tail); r.sec = au.currentTime; flash('#ffd9a0'); phase('buzz'); pause(); title(L('¿Qué equipo?', 'Which team?'));
+  clearTimeout(r.tail); r.sec = oido(); flash('#ffd9a0'); phase('buzz'); pause(); title(L('¿Qué equipo?', 'Which team?'));
   const open = openTeams(r); if (open.length === 1) return answer(r, open[0]);
   r.who = setTimeout(() => live(r) && r.phase === 'buzz' && resume(r), 7000);
 }
@@ -3008,7 +3201,7 @@ function aiOk(ok, e) {
 }
 const claude = () => clave && aiFails < 3 ? cliente ||= new ClaudeSDK.default({ apiKey: clave, dangerouslyAllowBrowser: true, maxRetries: 0, timeout: 8000 }) : null;
 function answer(r, i) {
-  clearTimeout(r.who); clearTimeout(r.tail); if (r.phase === 'play') r.sec = au.currentTime;
+  clearTimeout(r.who); clearTimeout(r.tail); if (r.phase === 'play') r.sec = oido();
   r.team = i; const id = ++r.tries; $('heard').textContent = ''; $('ans').value = ''; $('clock').style.setProperty('--c', COLORS[i]); flash(COLORS[i]); phase('answer'); pause(); title(L(`${G.teams[i].name}, ¿respuesta?`, `${G.teams[i].name}, your answer?`)); ding();
   const on = () => live(r) && r.phase === 'answer' && r.tries === id;
   let past = '', cur = [], closed = false, quiet, ctl = null, over = false;
@@ -3071,7 +3264,7 @@ async function finish(r, lead) {
   tarjeta(r);
   pause(); await say(`${lead} ${eraTal(s)}${r.kind === 'quien' ? ' ' + listaDe(s) : ''} ${anoRef(r)}`, lead);
   if (!live(r)) return; $('next').textContent = last ? L('Ver el resultado', 'See the result') : L('Siguiente', 'Next'); phase('done');
-  if (au.ended || au.currentTime > 20) au.currentTime = 0; au.volume = cfg.vol / 100 * .45; play(); autoNext(r); $('heard').textContent = '';
+  if (au.ended || au.currentTime > 20) au.currentTime = desde(); au.volume = cfg.vol / 100 * .45; play(); autoNext(r); $('heard').textContent = '';
   listen(a => live(r) && r.phase === 'done' && a.some(x => /\b(siguiente|seguent|continua|next)\b/.test(norm(x))) && next());
 }
 // Pasa solo a la siguiente canción, para no cortar el ritmo.
@@ -3344,7 +3537,7 @@ async function rondaMoviles(r) {
   for (const p of gente.values()) p.alReves = Math.random() < .5;
   r.resp = new Map(); r.phase = 'lee'; difundir({ t: 'lee', q: r.q, n: r.n, total: G.total });
   await say((r.n === G.total ? L('¡Última canción! ', 'Last song! ') : '') + r.q, r.q); if (!live(r)) return; if (r.bad) return swap(r);
-  au.currentTime = 0; await Promise.race([play(), wait(3000)]); if (!live(r)) return; if (r.bad) return swap(r);
+  alEstribillo(); suave(); await Promise.race([play(), wait(3000)]); if (!live(r)) return; if (r.bad) return swap(r);
   r.t0 = performance.now(); r.phase = 'play'; again($('clock'), 'run');
   difundir({ t: 'q', n: r.n, total: G.total, kind: r.kind, q: r.q, quedan: SEGUNDOS, segundos: SEGUNDOS, opciones: r.kind === 'linea' ? L(['Antes', 'Después'], ['Before', 'After']) : r.kind === 'quien' ? players().map(p => p.name) : null });
   draw(); r.tail = setTimeout(() => cerrar(r), SEGUNDOS * 1000 + 400);
@@ -3401,7 +3594,7 @@ async function finMoviles(r) {
   tarjeta(r); $('heard').textContent = ok.slice(0, 3).map(p => `${p.name}${r.kind === 'ano' ? ` (${r.resp.get(p.id).ano})` : ''} +${r.resp.get(p.id).pts}`).join(' · ');
   au.volume = cfg.vol / 100 * .3;
   await say(`${lead} ${r.kind === 'quien' ? listaDe(s) : eraTal(s)} ${anoRef(r)}${robada ? `${anoRef(r) ? ' ' : ''}${L(`¡${rey.name} le quita la corona a ${robada.name}!`, `${rey.name} takes the crown from ${robada.name}!`)}` : ''}`, lead);
-  if (!live(r)) return; $('next').textContent = G.n >= G.total ? L('Ver el resultado', 'See the result') : L('Siguiente', 'Next'); phase('done'); if (au.ended) au.currentTime = 0; play(); autoNext(r);
+  if (!live(r)) return; $('next').textContent = G.n >= G.total ? L('Ver el resultado', 'See the result') : L('Siguiente', 'Next'); phase('done'); if (au.ended || au.currentTime > 20) au.currentTime = desde(); play(); autoNext(r);
 }
 // Redoble antes de descubrir un puesto.
 function redoble(seg) {
