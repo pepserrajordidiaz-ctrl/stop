@@ -1558,7 +1558,7 @@ function dibujarVoces() {
   s.innerHTML = `<option value="">Automática${l[0] ? ': ' + nom(l[0]) : ''}</option>${l.map(v => `<option value="${esc(v.name)}">${nom(v)}</option>`).join('')}<option value="no">Sin voz</option>`;
   s.value = cfg.habla; if (s.selectedIndex < 0) s.value = ''; $('oir').hidden = cfg.habla === 'no' || !window.speechSynthesis;
 }
-const probarVoz = () => { if (window.speechSynthesis && !G) cfg.habla === 'no' ? speechSynthesis.cancel() : decir('¡Feliz Navidad! ¿Quién la canta?'); };
+const probarVoz = () => { if (window.speechSynthesis && !G) cfg.habla === 'no' ? speechSynthesis.cancel() : decir('¡A jugar! ¿Quién la canta?'); };
 $('oir').onclick = probarVoz; window.speechSynthesis?.addEventListener?.('voiceschanged', dibujarVoces);
 
 // ---------- Partida ----------
