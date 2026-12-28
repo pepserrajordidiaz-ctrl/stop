@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Music Champs</title>
+<html lang="es"><head><meta charset="utf-8"><title>Music Quiz</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#08110e"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Music Champs">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#08110e"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Music Quiz">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200..600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#08110e;--ink:#f6efe2;--dim:#a3afa6;--line:#26362f;--panel:#101c18;--red:#ff5a4d;--gold:#ffd9a0}
@@ -20,6 +20,7 @@ input,textarea,select{font:inherit;width:100%;min-height:46px;padding:9px 2px;bo
 select option{background:var(--panel)}input:focus,textarea:focus,select:focus{border-color:var(--gold)}::placeholder{color:var(--dim)}
 input[type=checkbox]{width:21px;min-height:21px;height:21px;accent-color:var(--gold);flex:none;margin:2px 0 0}input:disabled+span{color:var(--dim)}
 [hidden]{display:none!important}
+.idiomas{margin-bottom:14px}.idiomas button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #garland{position:absolute;inset:0 0 auto;height:110px;pointer-events:none;overflow:hidden}#garland svg{height:110px;width:100%}
 #garland .g{animation:tw 3.6s ease-in-out infinite alternate}@keyframes tw{from{opacity:.25}to{opacity:1}}
@@ -101,8 +102,9 @@ main{animation:fade .7s both}@keyframes fade{from{opacity:0}}
 <div id="garland" aria-hidden="true"></div>
 <main id="setup">
  <div id="views">
- <section class="view hero" data-view="jugar"><div><h1>Music Champs</h1><p id="how"></p>
+ <section class="view hero" data-view="jugar"><div><h1>Music Quiz</h1><p id="how"></p>
   <button class="go" id="start">Empezar partida</button><p id="sum"></p>
+  <div class="row idiomas" role="group" aria-label="Idioma del juego"><button data-idioma="es" lang="es">Español</button><button data-idioma="en" lang="en">English</button></div>
   <div class="row"><button id="install" hidden>Instalar app</button><button data-full>Pantalla completa</button></div></div><div class="host"></div></section>
  <section class="view" data-view="canciones" hidden><h2>Canciones</h2><div id="lists"></div>
   <div class="row"><button id="pick">Añadir archivos CSV</button><input type="file" id="file" accept=".csv,.txt,.tsv" multiple hidden></div>
@@ -213,7 +215,7 @@ function heard(said, target, min = 0) {
 // Los números valen en cifras y en letras: "todo a 100", "dieciséis añitos", "noventa y seis", "1+1 son 7".
 const cifras = s => norm(String(s).replace(/\+/g, ' más ').replace(/=/g, ' son ')).replace(/\p{L}+/gu, w => w === 'cien' ? 100 : NUM[w] ?? w).replace(/\b([2-9]0) y ([1-9])\b/g, (_, d, u) => +d + +u);
 // Títulos que casi todo el mundo llama de otra manera.
-const OTRO_TITULO = { 's and m': 'sm', 'everything i do i do it for you': 'everything i do', 'mambo no 5 a little bit of': 'mambo number five|mambo numero 5|mambo 5', 'dont you forget about me': 'forget about me', 'good riddance time of your life': 'time of your life', 'whats up': 'whats going on', '99 luftballons': '99 red balloons|99 globos', 'flashdance what a feeling': 'flashdance|what a feeling', 'everybody backstreets back': 'backstreets back', 'i got 5 on it': 'i got five on it', 'killing me softly with his song': 'killing me softly', 'thnks fr th mmrs': 'thanks for the memories', 'what goes around comes around': 'what goes around', 'welcome to the black parade': 'black parade', 'sexy bitch': 'sexy chick', 'we r who we r': 'we are who we are', 'waka waka this time for africa': 'this time for africa', 'turn around 5 4 3 2 1': '54321', 'hey baby drop it to the floor': 'drop it to the floor', 'right now na na na': 'na na na', 'we are one': 'ole ola', 'balada': 'tche tcherere', 'wake me up before you go go': 'before you go go',
+const OTRO_TITULO = { 'the veldt cinema': 'veldt', 's and m': 'sm', 'everything i do i do it for you': 'everything i do', 'mambo no 5 a little bit of': 'mambo number five|mambo numero 5|mambo 5', 'dont you forget about me': 'forget about me', 'good riddance time of your life': 'time of your life', 'whats up': 'whats going on', '99 luftballons': '99 red balloons|99 globos', 'flashdance what a feeling': 'flashdance|what a feeling', 'everybody backstreets back': 'backstreets back', 'i got 5 on it': 'i got five on it', 'killing me softly with his song': 'killing me softly', 'thnks fr th mmrs': 'thanks for the memories', 'what goes around comes around': 'what goes around', 'welcome to the black parade': 'black parade', 'sexy bitch': 'sexy chick', 'we r who we r': 'we are who we are', 'waka waka this time for africa': 'this time for africa', 'turn around 5 4 3 2 1': '54321', 'hey baby drop it to the floor': 'drop it to the floor', 'right now na na na': 'na na na', 'we are one': 'ole ola', 'balada': 'tche tcherere', 'wake me up before you go go': 'before you go go',
   'help ayudame': 'help|ayudame', 'yes sir i can boogie': 'yes sir', 'el gato que esta triste y azul': 'gato triste y azul', 'son tus perjumenes mujer': 'perjumenes', 'que hace una chica como tu en un sitio como este': 'una chica como tu', 'saca el guisqui cheli': 'saca el whisky', 'gavilan o paloma': 'gavilan', 'palomitas de maiz': 'popcorn|pop corn|palomitas', 'mina terra galega': 'mi tierra gallega', 'los amigos de mis amigas son mis amigos': 'los amigos de mis amigas', 'no hago otra cosa que pensar en ti': 'no hago otra cosa|pensar en ti', 'me duele la cara de ser tan guapo': 'me duele la cara', 'a san fernando un ratito a pie y otro caminando': 'a san fernando|un ratito a pie y otro caminando', 'como un burro amarrado en la puerta del baile': 'como un burro|burro amarrado', 'milonga del marinero y el capitan': 'el marinero y el capitan|milonga del marinero', 'la estatua del jardin botanico': 'jardin botanico', 'hay que venir al sur': 'para hacer bien el amor', 'cuando los sapos bailen flamenco': 'cuando los sapos', 'la culpa fue del cha cha cha': 'chachacha', 'mi historia entre tus dedos': 'entre tus dedos', 'vivo per lei': 'vivo por ella',
   'devuelveme a mi chica': 'sufre mamon', 'marta tiene un marcapasos': 'marcapasos', 'en el muelle de san blas': 'san blas', 'te lo agradezco pero no': 'te lo agradezco',
   'mucho mejor': 'hace calor', 'lobo hombre en paris': 'hombre lobo en paris', 'quien me ha robado el mes de abril': 'mes de abril', 'soy un truhan soy un senor': 'truhan', 'estoy hecho de pedacitos de ti': 'pedacitos de ti', 'el ataque de las chicas cocodrilo': 'chicas cocodrilo', 'vivir al este del eden': 'al este del eden', 'chas y aparezco a tu lado': 'chas|aparezco a tu lado', 'no digas nada deja vu': 'deja vu', 'suerte': 'whenever wherever',
@@ -226,7 +228,7 @@ const matchTitle = (said, song) => heard(said, cleanTitle(song.title)) || (OTRO_
   / - /.test(cleanTitle(song.title)) && heard(said, cleanTitle(song.title).split(' - ')[0]) ||
   /[([]/.test(cleanTitle(song.title)) && heard(said, cleanTitle(song.title).replace(/\s*[([].*?[)\]]\s*/g, ' '));
 // Nombres cortos con los que todo el mundo los conoce y cantantes de grupos (la pregunta es «¿quién la canta?»): valen igual que el completo, con menos margen para las erratas.
-const APODOS = { 'nico and vinz': 'nico y vinz', 'red hot chili peppers': 'red hot|los red hot', 'guns n roses': 'guns', 'p nk': 'pink', 'christina aguilera': 'aguilera', 'justin timberlake': 'timberlake', 'whitney houston': 'whitney', 'dr dre': 'dre|doctor dre', 'avril lavigne': 'avril', 'alanis morissette': 'alanis', 'taylor swift': 'taylor', 'selena gomez': 'selena', 'macklemore and ryan lewis': 'macklemore', 'daryl hall and john oates': 'hall and oates|hall y oates', 'bruce springsteen': 'springsteen', 'elton john': 'elton', 'the notorious b i g': 'biggie', 'florence the machine': 'florence', 'destinys child': 'beyonce', 'eminem': 'm and m', 'jennifer lopez': 'jlo', 'blink 182': 'blink', '2pac': 'tupac', '50 cent': 'fifty cent', 'nirvana': 'kurt cobain', 'wham': 'george michael', 'john travolta': 'travolta', 'dexys midnight runners': 'dexys', 'david guetta': 'guetta', 'katy perry': 'katy', 'soulja boy tellem': 'soulja boy', 'young t and bugsey': 'bugsey', 'karol g': 'karol', 'jhayco': 'jhay cortez', 'zion and lennox': 'zion', 'alexio la bruja': 'alexio',
+const APODOS = { 'martin garrix': 'garrix', 'swedish house mafia': 'swedish house|swedish mafia|shm', 'rufus du sol': 'rufus', 'benny benassi': 'benassi', 'armin van buuren': 'armin|van buuren', 'nico and vinz': 'nico y vinz', 'red hot chili peppers': 'red hot|los red hot', 'guns n roses': 'guns', 'p nk': 'pink', 'christina aguilera': 'aguilera', 'justin timberlake': 'timberlake', 'whitney houston': 'whitney', 'dr dre': 'dre|doctor dre', 'avril lavigne': 'avril', 'alanis morissette': 'alanis', 'taylor swift': 'taylor', 'selena gomez': 'selena', 'macklemore and ryan lewis': 'macklemore', 'daryl hall and john oates': 'hall and oates|hall y oates', 'bruce springsteen': 'springsteen', 'elton john': 'elton', 'the notorious b i g': 'biggie', 'florence the machine': 'florence', 'destinys child': 'beyonce', 'eminem': 'm and m', 'jennifer lopez': 'jlo', 'blink 182': 'blink', '2pac': 'tupac', '50 cent': 'fifty cent', 'nirvana': 'kurt cobain', 'wham': 'george michael', 'john travolta': 'travolta', 'dexys midnight runners': 'dexys', 'david guetta': 'guetta', 'katy perry': 'katy', 'soulja boy tellem': 'soulja boy', 'young t and bugsey': 'bugsey', 'karol g': 'karol', 'jhayco': 'jhay cortez', 'zion and lennox': 'zion', 'alexio la bruja': 'alexio',
   'canovas rodrigo adolfo y guzman': 'crag|canovas|canovas rodrigo', 'luis eduardo aute': 'aute', 'luis aguile': 'aguile', 'un pinguino en mi ascensor': 'un pinguino', 'no me pises que llevo chanclas': 'no me pises', 'dinamita pa los pollos': 'dinamita', 'eros ramazzotti': 'eros|ramazzotti|ramazoti', 'enrique urquijo y los problemas': 'enrique urquijo', 'christina y los subterraneos': 'christina rosenvinge', 'el ultimo de la fila': 'manolo garcia', 'mano negra': 'manu chao', 'rocio durcal': 'durcal', 'orquesta mondragon': 'gurruchaga|javier gurruchaga', 'leno': 'rosendo', 'platero y tu': 'platero|fito cabrales', 'jon secada': 'secada', 'revolver': 'carlos goni', 'carlos mejia godoy': 'mejia godoy', 'andrea bocelli': 'bocelli', 'pata negra': 'raimundo amador',
   'camaron de la isla': 'camaron', 'fito y fitipaldis': 'fito', 'fito and fitipaldis': 'fito', 'manuel ruiz queco': 'queco', 'demarco flamenco': 'demarco', 'dolores vargas': 'terremoto', 'nina pastori': 'pastori',
   'joan manuel serrat': 'serrat', 'manolo escobar': 'escobar', 'alejandro sanz': 'sanz', 'pablo alboran': 'alboran', 'david bisbal': 'bisbal', 'miguel bose': 'bose', 'luis fonsi': 'fonsi', 'sebastian yatra': 'yatra',
@@ -265,8 +267,8 @@ function parseYear(said) {
   return sum >= 1900 && sum < 2100 ? sum : null;
 }
 function parseOrder(said) {
-  const m = norm(said).match(/\b(antes|anterior|vieja|antigua|abans|despues|posterior|nueva|moderna|despres)\b/g);
-  return m ? (/^(antes|ant|vieja|abans)/.test(m.at(-1)) ? 'antes' : 'despues') : null;
+  const m = norm(said).match(/\b(antes|anterior|vieja|antigua|abans|before|older|earlier|despues|posterior|nueva|moderna|despres|after|newer|later)\b/g);
+  return m ? (/^(antes|ant|vieja|abans|before|older|earlier)/.test(m.at(-1)) ? 'antes' : 'despues') : null;
 }
 
 function parseCSV(text) {
@@ -387,9 +389,11 @@ function pickResult(results, song) {
 // Voz del presentador. El Mac, el iPhone y el iPad traen unas voces antiguas de robot (Eddy, Flo, Abuela…) que salen las primeras en la lista;
 // como existen en varios idiomas, llevan el suyo entre paréntesis: "Eddy (Español (España))".
 const VOZ_ROBOT = /eloquence|espeak|\([^()]*\([^()]*\)\)\s*$|^(eddy|flo|grandma|grandpa|abuel[ao]|àvia|avi|reed|rocko|sandy|shelley)\b/i;
-const notaVoz = v => (/^(es([-_]ES)?|spa([-_]ESP)?)$/i.test(v.lang) ? 10 : 0) + (/natural|neural|premium/i.test(v.name) ? 4 : /google/i.test(v.name) ? 3 : /enhanced|mejorad|millorad/i.test(v.name) ? 2 : 1);
-// Las voces en castellano que suenan bien, de mejor a peor y primero las de España.
-const vocesBuenas = lista => lista.filter((v, i) => /^(es|spa)([-_]|$)/i.test(v.lang) && ![v.name, v.voiceURI].some(n => VOZ_ROBOT.test(n || '')) && lista.findIndex(o => o.name === v.name && o.lang === v.lang) === i)
+// Voces de broma que el Mac trae en inglés.
+const VOZ_BROMA = /^(albert|agnes|bad news|bahh|bells|boing|bruce|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe organ|princess|ralph|superstar|trinoids|vicki|victoria|whisper|wobble|zarvox)\b/i;
+const notaVoz = v => (/^(es([-_]ES)?|spa([-_]ESP)?|en([-_](US|GB))?|eng([-_](USA|GBR))?)$/i.test(v.lang) ? 10 : 0) + (/natural|neural|premium/i.test(v.name) ? 4 : /google/i.test(v.name) ? 3 : /enhanced|mejorad|millorad/i.test(v.name) ? 2 : 1);
+// Las voces en castellano (o en inglés) que suenan bien, de mejor a peor y primero las de España.
+const vocesBuenas = (lista, idioma = 'es') => lista.filter((v, i) => (idioma === 'en' ? /^(en|eng)([-_]|$)/i : /^(es|spa)([-_]|$)/i).test(v.lang) && !VOZ_BROMA.test(v.name) && ![v.name, v.voiceURI].some(n => VOZ_ROBOT.test(n || '')) && lista.findIndex(o => o.name === v.name && o.lang === v.lang) === i)
   .sort((a, b) => notaVoz(b) - notaVoz(a));
 
 // Árbitro con Claude: interpreta lo que ha entendido el micro cuando la comparación directa no lo tiene claro.
@@ -413,10 +417,10 @@ const FORMATO = { type: 'json_schema', schema: { type: 'object', additionalPrope
 const PREGUNTA = { titulo: '¿Cómo se llama la canción?', artista: '¿Quién la canta?', ano: '¿De qué año es?', linea: '¿Es de antes o de después que la canción de referencia?', quien: '¿En la lista de qué jugador está?' };
 const solucion = (kind, s, ref) => ({ titulo: { titulo: s.title }, artista: { artistas: artistsOf(s.artist) }, ano: { ano: s.year }, linea: { orden: ref && (s.year < ref.year ? 'antes' : 'despues') }, quien: { jugadores: s.owners } })[kind];
 
-async function pedirArbitro(cliente, modelo, { kind, song, ref, dicho, variantes, escrito }, signal) {
+async function pedirArbitro(cliente, modelo, { kind, song, ref, dicho, variantes, escrito, idioma }, signal) {
   const opus = modelo.includes('opus');
   const r = await cliente.beta.messages.create({
-    model: modelo, max_tokens: 2000, system: ARBITRO,
+    model: modelo, max_tokens: 2000, system: idioma === 'en' ? ARBITRO.replace('en castellano. Nunca', 'en inglés. Nunca') : ARBITRO,
     output_config: { effort: 'low', format: FORMATO },
     ...(opus ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : { thinking: { type: 'disabled' } }),
     messages: [{ role: 'user', content: JSON.stringify({ pregunta: PREGUNTA[kind], solucion: solucion(kind, song, ref), ...(escrito ? { escrito_en_el_movil: variantes[0] } : { dicho_antes: dicho || '', variantes }) }) }]
@@ -437,16 +441,26 @@ function puntosArbitro(v, kind, song, ref, sec) {
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// Idioma de la pantalla: L('español', 'inglés'). Los textos fijos de la página se traducen con EN, en idioma.js.
 const COLORS = ['#ff5a4d', '#6db4ff', '#4fd18b', '#d3a4ff'];
-const MODES = {
+const L = (es, en) => cfg.idioma === 'en' ? en : es;
+const PRUEBAS = {
   titulo: ['Título', '¿Cómo se llama la canción?', 'Más puntos cuanto antes pares la música'],
   artista: ['Artista', '¿Quién la canta?', 'Vale cualquiera de los artistas'],
   ano: ['Año', '¿De qué año es?', 'Cuanto más te acerques, más puntos; hasta 10 años de margen'],
   linea: ['Antes o después', '', 'Comparada con otra canción; solo hay un intento'],
   quien: ['¿De quién es?', '¿En el Wrapped de quién está?', 'Necesita listas de dos personas o más']
 };
+const PRUEBAS_EN = {
+  titulo: ['Title', 'What is this song called?', 'The sooner you answer, the more points'],
+  artista: ['Artist', 'Who sings it?', 'Any of the artists counts'],
+  ano: ['Year', 'What year is it from?', 'The closer you get, the more points; up to 10 years off'],
+  linea: ['Before or after', '', 'Compared with another song; only one try'],
+  quien: ['Whose is it?', 'Whose Wrapped is it in?', 'Needs lists from two or more people']
+};
+const pruebas = () => L(PRUEBAS, PRUEBAS_EN);
 const KEY = 'stop-musical-1';
-let cfg = { players: [], apagadas: ['clasicas', 'clasicas_en'], teams: ['Rojos', 'Azules'], kw: 'stop', lang: 'es-ES', modes: ['titulo', 'artista', 'ano', 'linea'], rounds: '10', voice: true, mode: 'movil', model: 'claude-opus-5-6', vol: 70, auto: true, habla: '' };
+let cfg = { players: [], apagadas: ['clasicas', 'clasicas_en'], teams: ['Rojos', 'Azules'], kw: 'stop', lang: 'es-ES', idioma: 'es', modes: ['titulo', 'artista', 'ano', 'linea'], rounds: '10', voice: true, mode: 'movil', model: 'claude-opus-5-6', vol: 70, auto: true, habla: '' };
 try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 // Listas que trae la app. Las apagadas no suenan, pero siguen ahí para encenderlas en Canciones.
 const leer = t => t.trim().split('\n').map(l => { const [title, artist, y] = l.split('|'); return { title, artist, year: +y || null, fijo: true }; });
@@ -533,7 +547,7 @@ SloMo|Chanel|2022
 Ay mamá|Rigoberta Bandini|2021
 Zorra|Nebulossa|2023`), entre = (a, b) => LISTA.filter(s => s.year >= a && s.year <= b);
 const DE_LA_APP = [
-  { app: 'setenta', name: 'Los 70 España', nota: 'de Nino Bravo y Camilo Sesto a Triana', songs: leer(`Me llamas|José Luis Perales|1979
+  { app: 'setenta', name: 'Los 70 España', nota: 'de Nino Bravo y Camilo Sesto a Triana', ing: ['70s Spain', 'Nino Bravo and Camilo Sesto to Triana'], songs: leer(`Me llamas|José Luis Perales|1979
 Vivir así es morir de amor|Camilo Sesto|1978
 Un beso y una flor|Nino Bravo|1972
 Hay que venir al sur|Raffaella Carrà|1978
@@ -633,7 +647,7 @@ Cuando me acaricias|Mari Trini|1970
 Ven sin temor|Bruno Lomas|
 El chico de la armónica|Micky|
 Y viva España|Manolo Escobar|1973`) },
-  { app: 'ochenta', name: 'Los 80 España', nota: 'de Hombres G y Nacha Pop a Radio Futura', songs: leer(`Devuélveme a mi chica|Hombres G|1985
+  { app: 'ochenta', name: 'Los 80 España', nota: 'de Hombres G y Nacha Pop a Radio Futura', ing: ['80s Spain', 'Hombres G and Nacha Pop to Radio Futura'], songs: leer(`Devuélveme a mi chica|Hombres G|1985
 Cien gaviotas|Duncan Dhu|1986
 No me importa nada|Luz Casal|1989
 Chica de ayer|Nacha Pop|1980
@@ -733,7 +747,7 @@ Tu frialdad|Triana|1980
 ¿Y tú de quién eres?|No Me Pises Que Llevo Chanclas|
 Adiós papá|Los Ronaldos|1988
 Yo tenía un novio (que tocaba en un conjunto beat)|Rubi|`) },
-  { app: 'noventa', name: 'Los 90 España', nota: 'de Maná y Alejandro Sanz a Estopa', songs: leer(`Oye mi amor|Maná|1992
+  { app: 'noventa', name: 'Los 90 España', nota: 'de Maná y Alejandro Sanz a Estopa', ing: ['90s Spain', 'Maná and Alejandro Sanz to Estopa'], songs: leer(`Oye mi amor|Maná|1992
 Amiga mía|Alejandro Sanz|1997
 Ciega, sordomuda|Shakira|1998
 La flaca|Jarabe De Palo|1996
@@ -833,7 +847,7 @@ Sin llaves|El Último de la Fila|1995
 Estoy por ti|Amistades Peligrosas|1991
 Cómo hemos cambiado|Presuntos Implicados|1991
 Espaldas mojadas|Tam Tam Go!|1990`) },
-  { app: 'espana', name: 'Clásicos de España', nota: 'pop y rock en español, de los 70 a hoy', songs: leer(`Como Camarón|Estopa|1999
+  { app: 'espana', name: 'Clásicos de España', nota: 'pop y rock en español, de los 70 a hoy', ing: ['Spanish classics', 'pop and rock in Spanish, 70s to today'], songs: leer(`Como Camarón|Estopa|1999
 Peter Pan|El Canto del Loco|2008
 Zapatillas|El Canto del Loco|2005
 Besos|El Canto del Loco|2005
@@ -1155,7 +1169,7 @@ Mi Peter Punk|Alejandro Sanz|2009
 Tragicomedia|Estopa|2004
 Try to Save Your Song|Alejandro Sanz|2003
 Para decirle adiós|Alejandro Sanz|2012`) },
-  { app: 'top50', name: 'Top 50 España', nota: 'las más escuchadas el 25 de diciembre de 2026', songs: leer(`Megan Foxxx|Cyril Kamer|2026
+  { app: 'top50', name: 'Top 50 España', nota: 'las más escuchadas el 25 de diciembre de 2026', ing: ['Top 50 Spain', 'most played on 25 December 2026'], songs: leer(`Megan Foxxx|Cyril Kamer|2026
 Te imagino|Myke Towers|2026
 Retrica|Lucho RK|2026
 La graciosa|Quevedo;Elvis Crespo|2026
@@ -1205,7 +1219,7 @@ Los diablos|Anuel AA;Cosculluela;Chris Jedi|2026
 Happy Monday|W Sound;Hades66;Ovy On The Drums|2026
 Coachella|Juseph|2026
 Dardos|Romeo Santos;Prince Royce|2025`) },
-  { app: 'flamenco', name: 'Flamenco español', nota: 'con rumbas y flamenco pop', songs: leer(`Mi estrella blanca|Fondo Flamenco|2008
+  { app: 'flamenco', name: 'Flamenco español', nota: 'con rumbas y flamenco pop', ing: ['Spanish flamenco', 'with rumbas and flamenco pop'], songs: leer(`Mi estrella blanca|Fondo Flamenco|2008
 Las cosas pequeñitas|Nolasco|2006
 El aire de la calle|Los Delinqüentes|2001
 Todos los besos|Los Rebujitos|2010
@@ -1355,7 +1369,7 @@ El zarandeo|Remedios Amaya|
 Mi primavera|Alejandro Astola|2025
 Quiero ser|Sarayma|2017
 Puede ser|Niña Pastori|2004`) },
-  { app: 'trap', name: 'Trap 2015-2019', nota: 'de Bad Bunny y Anuel AA a Bryant Myers', songs: leer(`Bandolera|Anuel AA|2018
+  { app: 'trap', name: 'Trap 2015-2019', nota: 'de Bad Bunny y Anuel AA a Bryant Myers', ing: ['Latin trap 2015-2019', 'Bad Bunny and Anuel AA to Bryant Myers'], songs: leer(`Bandolera|Anuel AA|2018
 Caile|Bad Bunny;Revol;Bryant Myers;Zion;De La Ghetto|2016
 Ponle música|Bryant Myers;Plan B|2018
 Cuatro Babys|Maluma;Trap Capos;Noriel;Bryant Myers;Juhn|2016
@@ -1437,9 +1451,9 @@ Balenciaga|Ozuna;Ele A El Dominio|2018
 Conexión|Foreign Teck;Justin Quiles;Jay Wheeler;Bryant Myers;Eladio Carrión;Tory Lanez|2021
 Como panas|Bryant Myers|2020
 La ocasión (Remix)|DJ Luian;Mambo Kingz;Ozuna;De La Ghetto;Arcángel;Anuel AA;Daddy Yankee;Nicky Jam;Farruko;J Balvin|2016`) },
-  { app: '2010', name: 'De 2010 a hoy', nota: 'pop latino y español', songs: entre(2010, 9999) },
-  { app: 'clasicas', name: 'Clásicas variadas', nota: 'de Raphael a Estopa y Daddy Yankee', songs: entre(0, 2009) },
-  { en: 1, app: 'sesenta', name: 'Los 60', nota: 'de Elvis y los Beatles a Hendrix', songs: leer(`Oh, Pretty Woman|Roy Orbison|1964
+  { app: '2010', name: 'De 2010 a hoy', nota: 'pop latino y español', ing: ['2010 to today', 'Latin and Spanish pop'], songs: entre(2010, 9999) },
+  { app: 'clasicas', name: 'Clásicas variadas', nota: 'de Raphael a Estopa y Daddy Yankee', ing: ['Mixed classics', 'Raphael to Estopa and Daddy Yankee'], songs: entre(0, 2009) },
+  { en: 1, app: 'sesenta', name: 'Los 60', nota: 'de Elvis y los Beatles a Hendrix', ing: ['The 60s', 'Elvis and The Beatles to Hendrix'], songs: leer(`Oh, Pretty Woman|Roy Orbison|1964
 Brown Eyed Girl|Van Morrison|1967
 Can't Help Falling in Love|Elvis Presley|1961
 Mr. Tambourine Man|Bob Dylan|1965
@@ -1699,7 +1713,7 @@ D-I-V-O-R-C-E|Tammy Wynette|1968
 Spanish Rose|Van Morrison|1967
 The Ballad of Bonnie and Clyde|Georgie Fame|1967
 Dear One|Larry Finnegan|1961`) },
-  { en: 1, app: 'ochenta_en', name: 'Los 80', nota: 'de a-ha y Madonna a Michael Jackson', songs: leer(`Take on Me|a-ha|1985
+  { en: 1, app: 'ochenta_en', name: 'Los 80', nota: 'de a-ha y Madonna a Michael Jackson', ing: ['The 80s', 'a-ha and Madonna to Michael Jackson'], songs: leer(`Take on Me|a-ha|1985
 Dancing Queen|ABBA|1976
 Africa|Toto|1982
 Every Breath You Take|The Police|1983
@@ -1764,7 +1778,7 @@ Summer of '69|Bryan Adams|1984
 Hungry Like the Wolf|Duran Duran|1982
 Heart of Glass|Blondie|1978
 Maneater|Daryl Hall & John Oates|1982`) },
-  { en: 1, app: 'noventa_en', name: 'Los 90', nota: 'de las Spice Girls y Nirvana a Oasis', songs: leer(`It's All Coming Back to Me Now|Céline Dion|1996
+  { en: 1, app: 'noventa_en', name: 'Los 90', nota: 'de las Spice Girls y Nirvana a Oasis', ing: ['The 90s', 'Spice Girls and Nirvana to Oasis'], songs: leer(`It's All Coming Back to Me Now|Céline Dion|1996
 Vogue|Madonna|1990
 Lovefool|The Cardigans|1996
 Ironic|Alanis Morissette|1995
@@ -1914,7 +1928,7 @@ Because You Loved Me|Céline Dion|1996
 Streets of Philadelphia|Bruce Springsteen|1994
 Butterfly|Crazy Town|
 Maria Maria|Santana|1999`) },
-  { en: 1, app: 'dosmil_en', name: 'Los 2000', nota: 'de Britney y Eminem a Coldplay', songs: leer(`Oops!...I Did It Again|Britney Spears|2000
+  { en: 1, app: 'dosmil_en', name: 'Los 2000', nota: 'de Britney y Eminem a Coldplay', ing: ['The 2000s', 'Britney and Eminem to Coldplay'], songs: leer(`Oops!...I Did It Again|Britney Spears|2000
 Hung Up|Madonna|2005
 Since U Been Gone|Kelly Clarkson|2004
 Bring Me to Life|Evanescence|2003
@@ -2069,7 +2083,7 @@ By the Way|Red Hot Chili Peppers|2002
 Get Busy|Sean Paul|2002
 I Kissed a Girl|Katy Perry|2008
 Apologize|Timbaland;OneRepublic|2007`) },
-  { en: 1, app: 'diez_en', name: 'Los 2010', nota: 'de Rihanna y Pitbull a Avicii', songs: leer(`Call Me Maybe|Carly Rae Jepsen|2011
+  { en: 1, app: 'diez_en', name: 'Los 2010', nota: 'de Rihanna y Pitbull a Avicii', ing: ['The 2010s', 'Rihanna and Pitbull to Avicii'], songs: leer(`Call Me Maybe|Carly Rae Jepsen|2011
 I Gotta Feeling|The Black Eyed Peas|2009
 Diamonds|Rihanna|2012
 Dynamite|Taio Cruz|2010
@@ -2270,7 +2284,7 @@ How to Save a Life|The Fray|2005
 Night Changes|One Direction|2014
 Uncover|Zara Larsson|2013
 Heart Attack|Demi Lovato|2013`) },
-  { en: 1, app: 'ukrap', name: 'UK Rap', nota: 'de Dave y Central Cee a Skepta', songs: leer(`Trojan Horse|Dave;Central Cee|2023
+  { en: 1, app: 'ukrap', name: 'UK Rap', nota: 'de Dave y Central Cee a Skepta', ing: ['UK Rap', 'Dave and Central Cee to Skepta'], songs: leer(`Trojan Horse|Dave;Central Cee|2023
 Greaze Mode|Skepta;Nafe Smallz|2019
 Disaster|Dave;J Hus|2019
 NIC|Nines;Tiggs Da Author|2020
@@ -2466,7 +2480,37 @@ Helicopter|J Hus;iceè tgm|2020
 G Love|Krept & Konan|2019
 100M's|Dave|2017
 Shippūden|Blanco|2020`) },
-  { en: 1, app: 'clasicas_en', name: 'Mezcla de fiesta', nota: 'de Queen a Dua Lipa', songs: leer(`Smooth Criminal|Michael Jackson|1987
+  { en: 1, app: 'progressive', name: 'Progressive 2020 a hoy', nota: 'de Swedish House Mafia y Martin Garrix a John Summit', ing: ['Progressive 2020 to now', 'Swedish House Mafia and Martin Garrix to John Summit'], songs: leer(`Somebody That I Used To Know (ARTBAT x David Guetta Mix)|ARTBAT;David Guetta;Gotye;Kimbra|
+Set Me Free|Mattilo|2024
+Not Giving Up On Us|Martin Garrix;Aitana|2026
+Happiness Is So Sad|Swedish House Mafia;Lykke Li|2026
+High Till Forever|TELYKAST;RYVM|2026
+Tell Me Why (MEDUZA Remix)|Supermode;MEDUZA|
+In And Out Of Love|Rivo;Armin van Buuren;Sharon Den Adel|
+Love Me Again (Again) (DubVision & Third Party Remix)|John Newman;DubVision;Third Party|
+You Got The Love (Mark Knight Remix) / One|Florence + The Machine;Swedish House Mafia;Mark Knight|
+So Good|CamelPhat;Josh Gigante;Kuuda|2026
+Aria|Argy;Omnya|2023
+Gravity|Lynnic;ItsArius;Dinia|2026
+Beautiful Things (Remix)|Yobrye|
+Wherever You Are|DubVision;Martin Garrix;Shaun Farrugia|2024
+Children|Tinlicker;Robert Miles|
+Our Time|AFROJACK;Martin Garrix;David Guetta;Amél|2025
+Everybody Leaves|Matt Pridgyn|2026
+Lately|RÜFÜS DU SOL|2024
+Light|Nu Aspect|2020
+U&ME|Dezko;CERES|2023
+Worry (Ozz Gold Remix)|SOULO;Ozz Gold|2025
+Only You|Alesso;Sentinel|2022
+The Chase (Rebūke Remix)|Emmit Fenn;Rebūke|2024
+The Veldt Cinema (BYNX Edit)|deadmau5;Benny Benassi;Gary Go;BYNX|
+Focus|John Summit;CLOVES|2025
+Paradise|Third Party;Romeo Blanco|2024
+The Best Part|anamē;gardenstate;Bien|2021
+All I Got|Masšh;Adam Port;Keinemusik;Ninae|2024
+Alive|Avalan|2026
+Love Feels Like You|Sick Individuals|2026`) },
+  { en: 1, app: 'clasicas_en', name: 'Mezcla de fiesta', nota: 'de Queen a Dua Lipa', ing: ['Party mix', 'Queen to Dua Lipa'], songs: leer(`Smooth Criminal|Michael Jackson|1987
 Karma Chameleon|Culture Club|1983
 Big in Japan|Alphaville|1984
 Cheri Cheri Lady|Modern Talking|1985
@@ -2581,59 +2625,60 @@ async function full(avisa) {
   try { if (!f) throw 0; await f.call(h); await wait(700); if (!enFull()) throw 0; } catch { if (avisa === true && !enFull()) ayudaFull(); }
 }
 function ayudaFull() {
-  $('ayudaT').innerHTML = esApple ? '<li>Abre esta página en Safari.</li><li>Pulsa el botón Compartir (el cuadrado con la flecha hacia arriba).</li><li>Elige «Añadir a pantalla de inicio» y acepta.</li><li>Abre Music Champs desde el icono nuevo: saldrá sin barras.</li>'
-    : /Android/.test(navigator.userAgent) ? '<li>Abre el menú del navegador (los tres puntos).</li><li>Elige «Añadir a pantalla de inicio» o «Instalar aplicación».</li><li>Abre Music Champs desde el icono nuevo.</li>'
-    : /Mac/.test(navigator.platform) ? '<li>Pulsa Control + Cmd + F.</li><li>Para salir, repite el atajo.</li>' : '<li>Pulsa la tecla F11 (en algunos portátiles, Fn + F11).</li><li>Para salir, pulsa F11 otra vez.</li>';
+  $('ayudaT').innerHTML = esApple ? L('<li>Abre esta página en Safari.</li><li>Pulsa el botón Compartir (el cuadrado con la flecha hacia arriba).</li><li>Elige «Añadir a pantalla de inicio» y acepta.</li><li>Abre Music Quiz desde el icono nuevo: saldrá sin barras.</li>', '<li>Open this page in Safari.</li><li>Tap the Share button (the square with the arrow pointing up).</li><li>Choose “Add to Home Screen” and accept.</li><li>Open Music Quiz from the new icon: it will show without bars.</li>')
+    : /Android/.test(navigator.userAgent) ? L('<li>Abre el menú del navegador (los tres puntos).</li><li>Elige «Añadir a pantalla de inicio» o «Instalar aplicación».</li><li>Abre Music Quiz desde el icono nuevo.</li>', '<li>Open the browser menu (the three dots).</li><li>Choose “Add to Home screen” or “Install app”.</li><li>Open Music Quiz from the new icon.</li>')
+    : /Mac/.test(navigator.platform) ? L('<li>Pulsa Control + Cmd + F.</li><li>Para salir, repite el atajo.</li>', '<li>Press Control + Cmd + F.</li><li>To exit, press it again.</li>') : L('<li>Pulsa la tecla F11 (en algunos portátiles, Fn + F11).</li><li>Para salir, pulsa F11 otra vez.</li>', '<li>Press F11 (Fn + F11 on some laptops).</li><li>To exit, press F11 again.</li>');
   $('ayuda').showModal ? $('ayuda').showModal() : $('ayuda').setAttribute('open', '');
 }
 $('ayudaX').onclick = () => $('ayuda').close ? $('ayuda').close() : $('ayuda').removeAttribute('open');
 document.querySelectorAll('[data-full]').forEach(b => { b.onclick = () => full(true); b.hidden = esApp() && esApple; });
-for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => document.querySelectorAll('[data-full]').forEach(b => b.textContent = enFull() ? 'Salir de pantalla completa' : 'Pantalla completa'));
+const textoFull = () => document.querySelectorAll('[data-full]').forEach(b => b.textContent = enFull() ? L('Salir de pantalla completa', 'Exit full screen') : L('Pantalla completa', 'Full screen'));
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, textoFull);
 // Al primer toque en cualquier sitio se pone a pantalla completa, como una app.
 document.addEventListener('click', e => { if (!framed && !esApp() && !enFull() && !e.target.closest('[data-full],#start,#try,#pick,#file,#qr,#install,a')) full(); }, { once: true });
 
 // ---------- Preparación ----------
 const encendida = l => l.app ? !cfg.apagadas.includes(l.app) : !l.off;
 // Listas marcadas, cada una por su lado: la partida saca las mismas canciones de cada una.
-const mazos = () => [...DE_LA_APP.filter(encendida).map(l => ({ name: 'Nuestra playlist', songs: l.songs })), ...cfg.players.filter(encendida)];
+const mazos = () => [...DE_LA_APP.filter(encendida).map(l => ({ name: L('Nuestra playlist', 'Our playlist'), songs: l.songs })), ...cfg.players.filter(encendida)];
 // Para «¿de quién es?», todas las de la app cuentan como una sola.
-const players = () => { const app = DE_LA_APP.filter(encendida); return [...(app.length ? [{ name: 'Nuestra playlist', songs: app.flatMap(l => l.songs) }] : []), ...cfg.players.filter(encendida)]; };
+const players = () => { const app = DE_LA_APP.filter(encendida); return [...(app.length ? [{ name: L('Nuestra playlist', 'Our playlist'), songs: app.flatMap(l => l.songs) }] : []), ...cfg.players.filter(encendida)]; };
 // Desplegables de listas abiertos: al marcar una lista se vuelve a dibujar todo y no deben cerrarse.
 const abiertos = new Set();
 $('lists').addEventListener('toggle', e => { const g = e.target.dataset.grupo; if (g && e.target.isConnected) abiertos[e.target.open ? 'add' : 'delete'](g); }, true);
 function drawSetup() {
-  const fila = l => `<label class="check"><input type="checkbox" data-on="${l.app}" ${encendida(l) ? 'checked' : ''}><span>${esc(l.name)}<small>${l.songs.length} canciones${l.nota ? ', ' + l.nota : ''}</small></span></label>`;
-  const grupo = (id, titulo, ls) => { const n = ls.filter(encendida).length; return `<details class="grupo" data-grupo="${id}" ${abiertos.has(id) ? 'open' : ''}><summary><b>${titulo}</b><small>${n ? `${n} de ${ls.length} marcadas` : 'ninguna marcada'}</small></summary><div>${ls.map(fila).join('')}<button class="sub" data-todas="${id}">${n === ls.length ? 'Quitar todas' : 'Marcar todas'}</button></div></details>`; };
-  $('lists').innerHTML = '<p>Suenan las listas marcadas, a partes iguales.</p>' + grupo('es', 'En español', DE_LA_APP.filter(l => !l.en)) + grupo('en', 'En inglés', DE_LA_APP.filter(l => l.en))
-    + (cfg.players.length ? '<h3>Vuestras listas</h3>' : '') + cfg.players.map((p, i) => `<div class="item"><input type="checkbox" aria-label="Jugar con la lista de ${esc(p.name)}" data-mia="${i}" ${encendida(p) ? 'checked' : ''}><input aria-label="Nombre" data-p="${i}" value="${esc(p.name)}"><span>${p.songs.length} canciones</span><button class="sub" data-del="${i}" aria-label="Quitar la lista de ${esc(p.name)}">Quitar</button></div>`).join('');
+  const fila = l => `<label class="check"><input type="checkbox" data-on="${l.app}" ${encendida(l) ? 'checked' : ''}><span>${esc(L(l.name, l.ing[0]))}<small>${l.songs.length} ${L('canciones', 'songs')}, ${esc(L(l.nota, l.ing[1]))}</small></span></label>`;
+  const grupo = (id, titulo, ls) => { const n = ls.filter(encendida).length; return `<details class="grupo" data-grupo="${id}" ${abiertos.has(id) ? 'open' : ''}><summary><b>${titulo}</b><small>${n ? L(`${n} de ${ls.length} marcadas`, `${n} of ${ls.length} on`) : L('ninguna marcada', 'none on')}</small></summary><div>${ls.map(fila).join('')}<button class="sub" data-todas="${id}">${n === ls.length ? L('Quitar todas', 'Turn all off') : L('Marcar todas', 'Turn all on')}</button></div></details>`; };
+  $('lists').innerHTML = `<p>${L('Suenan las listas marcadas, a partes iguales.', 'Songs come evenly from every list that is on.')}</p>` + grupo('es', L('En español', 'In Spanish'), DE_LA_APP.filter(l => !l.en)) + grupo('en', L('En inglés', 'In English'), DE_LA_APP.filter(l => l.en))
+    + (cfg.players.length ? `<h3>${L('Vuestras listas', 'Your lists')}</h3>` : '') + cfg.players.map((p, i) => `<div class="item"><input type="checkbox" aria-label="${L('Jugar con la lista de', 'Play the list from')} ${esc(p.name)}" data-mia="${i}" ${encendida(p) ? 'checked' : ''}><input aria-label="${L('Nombre', 'Name')}" data-p="${i}" value="${esc(p.name)}"><span>${p.songs.length} ${L('canciones', 'songs')}</span><button class="sub" data-del="${i}" aria-label="${L('Quitar la lista de', 'Remove the list from')} ${esc(p.name)}">${L('Quitar', 'Remove')}</button></div>`).join('');
   let prev = []; try { prev = JSON.parse(localStorage.getItem(PREVIA)) || []; } catch {}
-  if (prev.length) $('lists').insertAdjacentHTML('beforeend', `<button id="back">Recuperar listas anteriores (${esc(prev.map(p => p.name).join(', '))})</button>`);
+  if (prev.length) $('lists').insertAdjacentHTML('beforeend', `<button id="back">${L('Recuperar listas anteriores', 'Bring back previous lists')} (${esc(prev.map(p => p.name).join(', '))})</button>`);
   if (prev.length) $('back').onclick = () => { cfg.players.push(...prev); localStorage.removeItem(PREVIA); if (players().length > 1 && !cfg.modes.includes('quien')) cfg.modes.push('quien'); drawSetup(); };
-  $('tedit').innerHTML = cfg.teams.map((t, i) => `<div class="item"><i class="dot" style="--c:${COLORS[i]}"></i><input aria-label="Equipo ${i + 1}" data-t="${i}" value="${esc(t)}">${cfg.teams.length > 2 ? `<button class="sub" data-tdel="${i}">Quitar</button>` : ''}</div>`).join('');
+  $('tedit').innerHTML = cfg.teams.map((t, i) => `<div class="item"><i class="dot" style="--c:${COLORS[i]}"></i><input aria-label="${L('Equipo', 'Team')} ${i + 1}" data-t="${i}" value="${esc(t)}">${cfg.teams.length > 2 ? `<button class="sub" data-tdel="${i}">${L('Quitar', 'Remove')}</button>` : ''}</div>`).join('');
   $('tadd').hidden = cfg.teams.length > 3;
-  $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => { const no = k === 'quien' && players().length < 2;
+  $('modes').innerHTML = Object.entries(pruebas()).map(([k, m]) => { const no = k === 'quien' && players().length < 2;
     return `<label class="check"><input type="checkbox" data-m="${k}" ${cfg.modes.includes(k) && !no ? 'checked' : ''} ${no ? 'disabled' : ''}><span>${m[0]}<small>${m[2]}</small></span></label>`; }).join('');
-  $('kw').value = cfg.kw; $('lang').value = cfg.lang; $('rounds').value = cfg.rounds; $('voice').checked = cfg.voice; $('auto').checked = cfg.auto; $('vol').value = cfg.vol; dibujarVoces(); $('model').value = cfg.model; $('ai').textContent = clave ? 'Clave guardada en este navegador.' : 'Sin clave, decide el propio juego comparando palabras.'; $('kdel').hidden = $('ktest').hidden = !clave;
+  $('kw').value = cfg.kw; $('lang').value = cfg.lang; $('rounds').value = cfg.rounds; $('voice').checked = cfg.voice; $('auto').checked = cfg.auto; $('vol').value = cfg.vol; dibujarVoces(); $('model').value = cfg.model; $('ai').textContent = clave ? L('Clave guardada en este navegador.', 'Key saved in this browser.') : L('Sin clave, decide el propio juego comparando palabras.', 'Without a key, the game itself decides by comparing words.'); $('kdel').hidden = $('ktest').hidden = !clave;
   $('mode').value = modoMovil() ? 'movil' : 'voz'; $('roomBox').hidden = !modoMovil(); $('teamBox').hidden = modoMovil();
   resumen(); save();
 }
 function resumen() {
   const nS = new Set(players().flatMap(p => p.songs.map(songKey))).size;
-  $('sum').textContent = `${nS} canciones · ${modoMovil() ? `${conectados().length} ${conectados().length === 1 ? 'jugador' : 'jugadores'}` : cfg.teams.join(' contra ')} · ${cfg.rounds} rondas`; $('how').innerHTML = modoMovil() ? 'Responde desde tu móvil. Treinta segundos por canción: el más rápido se lleva más puntos.' : `Cuando la sepas, grita <b>${esc(cfg.kw.toUpperCase())}</b> y el nombre de tu equipo.`;
+  $('sum').textContent = `${nS} ${L('canciones', 'songs')} · ${modoMovil() ? `${conectados().length} ${conectados().length === 1 ? L('jugador', 'player') : L('jugadores', 'players')}` : cfg.teams.join(L(' contra ', ' vs '))} · ${cfg.rounds} ${L('rondas', 'rounds')}`; $('how').innerHTML = modoMovil() ? L('Responde desde tu móvil. Treinta segundos por canción: el más rápido se lleva más puntos.', 'Answer on your phone. Thirty seconds per song: the fastest gets the most points.') : L(`Cuando la sepas, grita <b>${esc(cfg.kw.toUpperCase())}</b> y el nombre de tu equipo.`, `When you know it, shout <b>${esc(cfg.kw.toUpperCase())}</b> and your team name.`);
 }
 const tab = t => { document.querySelectorAll('[data-view]').forEach(v => v.hidden = v.dataset.view !== t); document.querySelectorAll('[data-tab]').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === t)); $('views').scrollTop = 0; };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { $('msg').textContent = ''; tab(b.dataset.tab); });
 function addList(name, text) {
   const songs = parseList(text);
-  if (!songs.length) { $('msg').textContent = /open\.spotify\.com/.test(text) ? 'Eso son enlaces de Spotify y no llevan el título. Exporta la lista a CSV como explica «Cómo sacar tu Wrapped».' : `No encuentro canciones en «${name}». Hace falta un CSV con título y artista, o líneas «Artista - Título».`; return false; }
+  if (!songs.length) { $('msg').textContent = /open\.spotify\.com/.test(text) ? L('Eso son enlaces de Spotify y no llevan el título. Exporta la lista a CSV como explica «Cómo sacar tu Wrapped».', 'Those are Spotify links and carry no titles. Export the list to CSV as explained in “How to get your Wrapped”.') : L(`No encuentro canciones en «${name}». Hace falta un CSV con título y artista, o líneas «Artista - Título».`, `No songs found in “${name}”. It needs a CSV with title and artist, or lines like “Artist - Title”.`); return false; }
   cfg.players.push({ name, songs });
   if (players().length === 2 && !cfg.modes.includes('quien')) cfg.modes.push('quien');
-  $('msg').textContent = `Añadidas ${songs.length} canciones de ${name}.`; drawSetup(); return true;
+  $('msg').textContent = L(`Añadidas ${songs.length} canciones de ${name}.`, `Added ${songs.length} songs from ${name}.`); drawSetup(); return true;
 }
 $('pick').onclick = () => $('file').click();
 $('file').onchange = async e => { for (const f of e.target.files) addList(f.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), await f.text()); e.target.value = ''; };
-$('padd').onclick = () => { if (addList($('pname').value.trim() || `Jugador ${cfg.players.length + 1}`, $('ptext').value)) $('ptext').value = $('pname').value = ''; };
-$('tadd').onclick = () => { cfg.teams.push(['Verdes', 'Lilas', 'Rojos', 'Azules'].find(n => !cfg.teams.includes(n)) || 'Equipo'); drawSetup(); };
+$('padd').onclick = () => { if (addList($('pname').value.trim() || `${L('Jugador', 'Player')} ${cfg.players.length + 1}`, $('ptext').value)) $('ptext').value = $('pname').value = ''; };
+$('tadd').onclick = () => { cfg.teams.push(L(['Verdes', 'Lilas', 'Rojos', 'Azules'], ['Greens', 'Purples', 'Reds', 'Blues']).find(n => !cfg.teams.includes(n)) || L('Equipo', 'Team')); drawSetup(); };
 $('setup').addEventListener('click', e => { const d = e.target.dataset;
   if (d.todas) { const ids = DE_LA_APP.filter(l => !!l.en === (d.todas === 'en')).map(l => l.app), todas = ids.every(a => !cfg.apagadas.includes(a)); cfg.apagadas = cfg.apagadas.filter(a => !ids.includes(a)); if (todas) cfg.apagadas.push(...ids); drawSetup(); $('lists').querySelector(`[data-todas=${d.todas}]`).focus(); }
   if (d.del) { cfg.players.splice(d.del, 1); drawSetup(); } if (d.tdel) { cfg.teams.splice(d.tdel, 1); drawSetup(); } });
@@ -2650,8 +2695,8 @@ $('setup').addEventListener('change', e => { const x = e.target, d = x.dataset, 
 const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1;
 let framed = false; try { framed = window.self !== window.top || self.origin === 'null' && location.protocol !== 'file:'; } catch { framed = true; }
 let blocked = false; document.addEventListener('securitypolicyviolation', e => { if (/itunes|deezer|dzcdn|apple/.test(e.blockedURI)) blocked = true; });
-const why = () => blocked || framed ? 'Estás viendo el juego dentro de una vista previa, que bloquea la música y el micro. Descarga el archivo y ábrelo con Chrome desde la carpeta de descargas.'
-  : !navigator.onLine ? 'No hay conexión a internet.' : 'No llego a iTunes ni a Deezer. Desactiva el bloqueador de anuncios o la VPN para esta página, o prueba con otra red.';
+const why = () => blocked || framed ? L('Estás viendo el juego dentro de una vista previa, que bloquea la música y el micro. Descarga el archivo y ábrelo con Chrome desde la carpeta de descargas.', 'You are viewing the game inside a preview, which blocks music and the mic. Download the file and open it with Chrome from your downloads folder.')
+  : !navigator.onLine ? L('No hay conexión a internet.', 'There is no internet connection.') : L('No llego a iTunes ni a Deezer. Desactiva el bloqueador de anuncios o la VPN para esta página, o prueba con otra red.', 'I cannot reach iTunes or Deezer. Turn off the ad blocker or VPN for this page, or try another network.');
 let jid = 0;
 const jsonp = url => new Promise((ok, no) => {
   const cb = '_jp' + ++jid, s = document.createElement('script'), end = (f, v) => { clearTimeout(t); window[cb] = () => {}; s.remove(); f(v); };
@@ -2685,30 +2730,30 @@ const wordsOf = t => t.trim().split(/\s+/).filter(Boolean);
 function listen(fn) {
   onHear = fn; if (!micOk) return;
   const l = seen.at(-1); from = !l ? { i: 0, words: 0 } : l.fin ? { i: seen.length, words: 0 } : { i: seen.length - 1, words: l.n };
-  want = true; if (rec) mic('Micro escuchando'); else startRec();
+  want = true; if (rec) mic(L('Micro escuchando', 'Mic listening')); else startRec();
 }
 function startRec() {
   const r = rec = new SR(), t0 = Date.now(); seen = []; from = { i: 0, words: 0 };
   r.lang = cfg.lang; r.continuous = r.interimResults = true; r.maxAlternatives = 5;
-  r.onstart = () => rec === r && want && mic('Micro escuchando');
+  r.onstart = () => rec === r && want && mic(L('Micro escuchando', 'Mic listening'));
   r.onresult = e => { if (rec !== r) return;
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const x = e.results[i]; seen[i] = { fin: x.isFinal, n: wordsOf(x[0].transcript).length };
       if (!want || i < from.i) continue;
       const alts = [...x].map(a => i === from.i && from.words ? wordsOf(a.transcript).slice(from.words).join(' ') : a.transcript).filter(a => a.trim());
       if (!alts.length) continue;
-      $('heard').textContent = `He oído: «${alts[0].trim()}»`; onHear?.(alts, x.isFinal); } };
-  r.onerror = e => { if (rec === r && /not-allowed|service-not-allowed|audio-capture|language-not/.test(e.error)) { micOk = want = false; mic('Sin micro: jugad con los botones'); } };
+      $('heard').textContent = L(`He oído: «${alts[0].trim()}»`, `I heard: “${alts[0].trim()}”`); onHear?.(alts, x.isFinal); } };
+  r.onerror = e => { if (rec === r && /not-allowed|service-not-allowed|audio-capture|language-not/.test(e.error)) { micOk = want = false; mic(L('Sin micro: jugad con los botones', 'No mic: play with the buttons')); } };
   // Chrome corta la escucha de vez en cuando: se reabre mientras dure la partida.
   r.onend = () => { if (rec !== r) return; rec = null; if (micOk && G) setTimeout(() => micOk && G && !rec && startRec(), Date.now() - t0 < 1000 ? 1500 : 100); };
   try { r.start(); } catch {}
 }
-function mute() { want = false; if (micOk) mic('Micro en pausa'); }
+function mute() { want = false; if (micOk) mic(L('Micro en pausa', 'Mic paused')); }
 function micOff() { want = micOk = false; const r = rec; rec = null; try { r?.abort(); } catch {} }
-const voces = () => vocesBuenas(window.speechSynthesis?.getVoices() || []);
+const voces = () => vocesBuenas(window.speechSynthesis?.getVoices() || [], cfg.idioma);
 // La voz elegida en «Pruebas» o la mejor que tenga el aparato; si no hay ninguna buena, la que ponga el sistema.
 const decir = text => new Promise(ok => { const u = new SpeechSynthesisUtterance(text), l = voces(), v = l.find(x => x.name === cfg.habla) || l[0];
-  u.lang = v ? v.lang.replace('_', '-') : 'es-ES'; u.rate = 1.05; if (v) u.voice = v;
+  u.lang = v ? v.lang.replace('_', '-') : L('es-ES', 'en-US'); u.rate = 1.05; if (v) u.voice = v;
   window._u = u; u.onend = u.onerror = ok; setTimeout(ok, 1500 + text.length * 90); speechSynthesis.cancel(); speechSynthesis.speak(u); });
 async function say(text, show = text) {
   mute(); title(show); if (!window.speechSynthesis || cfg.habla === 'no') return wait(Math.min(3500, 700 + show.length * 35)); // sin voz, tiempo para leer
@@ -2716,12 +2761,12 @@ async function say(text, show = text) {
   document.body.classList.remove('talk'); await wait(80);
 }
 function dibujarVoces() {
-  const l = voces(), pais = v => { try { return /ES$|^es$/i.test(v.lang) ? '' : ` (${new Intl.DisplayNames(['es'], { type: 'region' }).of(v.lang.slice(-2).toUpperCase())})`; } catch { return ''; } };
+  const l = voces(), pais = v => { try { return (cfg.idioma === 'en' ? /^en$/i : /ES$|^es$/i).test(v.lang) ? '' : ` (${new Intl.DisplayNames([cfg.idioma], { type: 'region' }).of(v.lang.slice(-2).toUpperCase())})`; } catch { return ''; } };
   const nom = v => { const n = v.name.replace(/^Microsoft | Online| - .*$/g, ''), p = pais(v); return esc(n.includes(p.slice(2, -1)) ? n : n + p); }, s = $('habla');
-  s.innerHTML = `<option value="">Automática${l[0] ? ': ' + nom(l[0]) : ''}</option>${l.map(v => `<option value="${esc(v.name)}">${nom(v)}</option>`).join('')}<option value="no">Sin voz</option>`;
+  s.innerHTML = `<option value="">${L('Automática', 'Automatic')}${l[0] ? ': ' + nom(l[0]) : ''}</option>${l.map(v => `<option value="${esc(v.name)}">${nom(v)}</option>`).join('')}<option value="no">${L('Sin voz', 'No voice')}</option>`;
   s.value = cfg.habla; if (s.selectedIndex < 0) s.value = ''; $('oir').hidden = cfg.habla === 'no' || !window.speechSynthesis;
 }
-const probarVoz = () => { if (window.speechSynthesis && !G) cfg.habla === 'no' ? speechSynthesis.cancel() : decir('¡A jugar! ¿Quién la canta?'); };
+const probarVoz = () => { if (window.speechSynthesis && !G) cfg.habla === 'no' ? speechSynthesis.cancel() : decir(L('¡A jugar! ¿Quién la canta?', 'Let\'s play! Who sings it?')); };
 $('oir').onclick = probarVoz; window.speechSynthesis?.addEventListener?.('voiceschanged', dibujarVoces);
 
 // ---------- Partida ----------
@@ -2730,14 +2775,14 @@ const phase = p => { R.phase = p; draw(); };
 const live = r => G && R === r;
 function draw() {
   const p = document.body.dataset.phase = R?.phase || '', busy = ['buzz', 'answer'].includes(p);
-  if (G.phone) { $('count').textContent = R?.n ? `Canción ${R.n} de ${G.total}` : ''; document.querySelectorAll('#game .host').forEach(h => h.classList.toggle('spin', !au.paused)); return dibujarMoviles(p); }
-  $('clock').style.removeProperty('--t'); $('reveal').textContent = 'Nadie la sabe';
+  if (G.phone) { $('count').textContent = R?.n ? L(`Canción ${R.n} de ${G.total}`, `Song ${R.n} of ${G.total}`) : ''; document.querySelectorAll('#game .host').forEach(h => h.classList.toggle('spin', !au.paused)); return dibujarMoviles(p); }
+  $('clock').style.removeProperty('--t'); $('reveal').textContent = L('Nadie la sabe', 'Nobody knows');
   if (G.built !== true) { G.built = true; $('teams').innerHTML = G.teams.map((t, i) => `<button class="team" data-b="${i}" style="--c:${COLORS[i]}"><i class="dot"></i><span><b>${esc(t.name)}</b><small></small></span><b class="n">0</b></button>`).join(''); }
   G.teams.forEach((t, i) => { const e = $('teams').children[i], n = e.querySelector('.n'), out = !!R?.out?.has(i);
     e.classList.toggle('on', R?.team === i); e.classList.toggle('out', out); e.disabled = !(!out && (p === 'play' || p === 'buzz' || p === 'answer' && R.team !== i));
-    e.querySelector('small').textContent = out ? 'Ya ha fallado' : `Tecla ${i + 1}`; if (n.textContent !== String(t.pts)) { n.textContent = t.pts; again(n, 'pop'); } });
+    e.querySelector('small').textContent = out ? L('Ya ha fallado', 'Already missed') : `${L('Tecla', 'Key')} ${i + 1}`; if (n.textContent !== String(t.pts)) { n.textContent = t.pts; again(n, 'pop'); } });
   $('eq').hidden = p !== 'play'; $('clock').hidden = p !== 'answer'; if (p !== 'answer') $('clock').classList.remove('run'); $('podium').hidden = p !== 'end';
-  $('count').textContent = R?.n ? `Canción ${R.n} de ${G.total}` : '';
+  $('count').textContent = R?.n ? L(`Canción ${R.n} de ${G.total}`, `Song ${R.n} of ${G.total}`) : '';
   $('typed').hidden = p !== 'answer'; $('ok').hidden = $('ko').hidden = p !== 'answer';
   $('reveal').hidden = !(p === 'play' || busy); $('next').hidden = p !== 'done'; $('again').hidden = p !== 'end';
   $('bar').hidden = p !== 'play';
@@ -2765,7 +2810,7 @@ setInterval(() => {
   let html = '', i = 0; for (const w of chars.join('').split(' ')) { html += '<span class="w">'; for (const c of w) { html += es(c) ? `<i class="${nuevas.has(i) ? 'new' : ''}">${ver.has(i) ? esc(c) : ''}</i>` : `<b>${esc(c)}</b>`; i++; } html += '</span>'; i++; }
   const h = $('hint'); h.innerHTML = html; medirPista(h, chars.join('').split(' '));
 }, 200);
-au.onended = () => { const r = R; if (G?.phone) return draw(); if (r?.phase !== 'play') return draw(); title('Últimos segundos'); draw(); r.tail = setTimeout(() => live(r) && r.phase === 'play' && finish(r, 'Se acabó el tiempo.'), 6000); };
+au.onended = () => { const r = R; if (G?.phone) return draw(); if (r?.phase !== 'play') return draw(); title(L('Últimos segundos', 'Last seconds')); draw(); r.tail = setTimeout(() => live(r) && r.phase === 'play' && finish(r, L('Se acabó el tiempo.', 'Time is up.')), 6000); };
 
 async function fetchNext() {
   let bad = 0;
@@ -2773,24 +2818,24 @@ async function fetchNext() {
   return null;
 }
 $('start').onclick = async () => {
-  if (!players().length) { $('msg').textContent = 'Marca al menos una lista de canciones.'; return tab('canciones'); }
-  if (!cfg.modes.some(m => m !== 'quien' || players().length > 1)) { $('msg').textContent = 'Marca al menos una prueba.'; return; }
+  if (!players().length) { $('msg').textContent = L('Marca al menos una lista de canciones.', 'Turn on at least one song list.'); return tab('canciones'); }
+  if (!cfg.modes.some(m => m !== 'quien' || players().length > 1)) { $('msg').textContent = L('Marca al menos una prueba.', 'Turn on at least one challenge.'); return; }
   if (modoMovil()) return empezarMoviles();
-  if (new Set(cfg.teams.map(norm)).size < cfg.teams.length) { $('msg').textContent = 'Hay dos equipos con el mismo nombre.'; return; }
+  if (new Set(cfg.teams.map(norm)).size < cfg.teams.length) { $('msg').textContent = L('Hay dos equipos con el mismo nombre.', 'Two teams have the same name.'); return; }
   if (!enFull() && !framed) full();
   micOk = cfg.voice && !!SR; aiFails = 0;
   G = { teams: cfg.teams.map(name => ({ name, pts: 0 })), deck: buildDeck(mazos()), total: 0, n: 0, past: [], bag: [] };
   G.total = Math.min(+cfg.rounds, G.deck.length); R = { phase: 'intro', out: new Set() };
-  $('setup').hidden = true; $('game').hidden = false; $('card').hidden = true; $('heard').textContent = ''; mic(micOk ? '' : cfg.voice ? 'Este navegador no escucha: jugad con los botones' : 'Micro apagado'); draw();
+  $('setup').hidden = true; $('game').hidden = false; $('card').hidden = true; $('heard').textContent = ''; mic(micOk ? '' : cfg.voice ? L('Este navegador no escucha: jugad con los botones', 'This browser cannot listen: play with the buttons') : L('Micro apagado', 'Mic off')); draw();
   const r = R; G.next = fetchNext();
   if (micOk) { listen(() => {}); await wait(600); if (!live(r)) return; }
-  await say(`Juegan ${G.teams.map(t => t.name).join(', ')}. Gritad ${cfg.kw} y vuestro equipo.`, '¡A jugar!');
+  await say(L(`¡Atentos a las preguntas sobre las canciones! Juegan ${G.teams.map(t => t.name).join(', ')}. Gritad ${cfg.kw} y vuestro equipo.`, `Get ready for the questions about the songs! Playing: ${G.teams.map(t => t.name).join(', ')}. Shout ${cfg.kw} and your team.`), L('¡Atentos a las preguntas sobre las canciones!', 'Get ready for the questions about the songs!'));
   if (live(r)) round();
 };
 async function round() {
   if (G.n >= G.total) return ending();
   const r = R = { phase: 'load', out: new Set(), n: G.n + 1, team: null, tries: 0 };
-  $('card').hidden = true; $('heard').textContent = ''; au.pause(); title('Buscando el disco…'); draw();
+  $('card').hidden = true; $('heard').textContent = ''; au.pause(); title(L('Buscando el disco…', 'Finding the record…')); draw();
   const s = await G.next; if (!live(r)) return;
   if (!s || s.fail) { if (s?.fail) { G.error = why(); } return ending(); }
   G.n++; G.next = G.n < G.total ? fetchNext() : null;
@@ -2798,10 +2843,10 @@ async function round() {
   const ref = s.year && shuffle(G.past).find(x => x.year && x.year !== s.year);
   const can = cfg.modes.filter(m => m === 'quien' ? players().length > 1 : m === 'ano' ? s.year : m === 'linea' ? ref : true);
   const toca = tocaPrueba(G.bag, cfg.modes, can, G.ultima); r.kind = G.ultima = toca.prueba; G.bag = toca.bolsa;
-  r.ref = ref; r.q = r.kind === 'linea' ? `¿Es de antes o de después que ${cleanTitle(ref.title)}, de ${artistsOf(ref.artist)[1] || ref.artist}?` : MODES[r.kind][1];
+  r.ref = ref; r.q = r.kind === 'linea' ? L(`¿Es de antes o de después que ${cleanTitle(ref.title)}, de ${artistsOf(ref.artist)[1] || ref.artist}?`, `Is it from before or after ${cleanTitle(ref.title)}, by ${artistsOf(ref.artist)[1] || ref.artist}?`) : pruebas()[r.kind][1];
   au.src = s.url; au.volume = cfg.vol / 100; r.bad = false; $('hint').textContent = ''; r.pista = r.kind === 'titulo' ? crearPista(s.title) : r.kind === 'artista' ? crearPista(artistsOf(s.artist)[1] || s.artist) : null; r.vistas = 0;
   if (G.phone) return rondaMoviles(r);
-  await say((r.n === G.total ? '¡Última canción! ' : '') + r.q, r.q); if (live(r)) resume(r);
+  await say((r.n === G.total ? L('¡Última canción! ', 'Last song! ') : '') + r.q, r.q); if (live(r)) resume(r);
 }
 // Si el audio de una canción falla, se cambia por otra sin gastar turno; tras tres seguidas, se explica.
 au.onerror = () => { const r = R; if (!r?.song || !['load', 'lee', 'play'].includes(r.phase)) return; r.bad = true; if (r.phase === 'play') swap(r); };
@@ -2825,7 +2870,7 @@ function hearPlay(r, alts) {
 }
 // Alguien ha gritado la palabra clave: para la música y espera el nombre del equipo sin hablar encima.
 function stop(r) {
-  clearTimeout(r.tail); r.sec = au.currentTime; flash('#ffd9a0'); phase('buzz'); pause(); title('¿Qué equipo?');
+  clearTimeout(r.tail); r.sec = au.currentTime; flash('#ffd9a0'); phase('buzz'); pause(); title(L('¿Qué equipo?', 'Which team?'));
   const open = openTeams(r); if (open.length === 1) return answer(r, open[0]);
   r.who = setTimeout(() => live(r) && r.phase === 'buzz' && resume(r), 7000);
 }
@@ -2840,12 +2885,12 @@ let aiFails = 0;
 function aiOk(ok, e) {
   if (ok) return void (aiFails = 0);
   aiFails = [401, 403].includes(e?.status) ? 9 : aiFails + 1;
-  mic(aiFails > 2 ? 'Sin Claude: decide el juego' : 'Claude no ha contestado a tiempo');
+  mic(aiFails > 2 ? L('Sin Claude: decide el juego', 'No Claude: the game decides') : L('Claude no ha contestado a tiempo', 'Claude did not answer in time'));
 }
 const claude = () => clave && aiFails < 3 ? cliente ||= new ClaudeSDK.default({ apiKey: clave, dangerouslyAllowBrowser: true, maxRetries: 0, timeout: 8000 }) : null;
 function answer(r, i) {
   clearTimeout(r.who); clearTimeout(r.tail); if (r.phase === 'play') r.sec = au.currentTime;
-  r.team = i; const id = ++r.tries; $('heard').textContent = ''; $('ans').value = ''; $('clock').style.setProperty('--c', COLORS[i]); flash(COLORS[i]); phase('answer'); pause(); title(`${G.teams[i].name}, ¿respuesta?`); ding();
+  r.team = i; const id = ++r.tries; $('heard').textContent = ''; $('ans').value = ''; $('clock').style.setProperty('--c', COLORS[i]); flash(COLORS[i]); phase('answer'); pause(); title(L(`${G.teams[i].name}, ¿respuesta?`, `${G.teams[i].name}, your answer?`)); ding();
   const on = () => live(r) && r.phase === 'answer' && r.tries === id;
   let past = '', cur = [], closed = false, quiet, ctl = null, over = false;
   const stopAll = () => { clearTimeout(quiet); clearTimeout(limit); ctl?.abort(); $('mic').classList.remove('think'); };
@@ -2855,15 +2900,15 @@ function answer(r, i) {
     if (!on()) return; clearTimeout(quiet);
     const got = ['ano', 'linea'].includes(r.kind) ? judge(r.kind, `${past} ${cur[0] || ''}`, r.song, r.sec, r.ref) : local();
     if (got > 0) return verdict(r, got);
-    if (!cur.length && !past) { if (over) verdict(r, 0, '¡Tiempo!'); return; }
+    if (!cur.length && !past) { if (over) verdict(r, 0, L('¡Tiempo!', 'Time!')); return; }
     const c = claude();
     if (c) {
-      const my = ctl = new AbortController(), t = setTimeout(() => my.abort(), 6000); mic('Claude está pensando…'); $('mic').classList.add('think');
+      const my = ctl = new AbortController(), t = setTimeout(() => my.abort(), 6000); mic(L('Claude está pensando…', 'Claude is thinking…')); $('mic').classList.add('think');
       try {
-        const v = await pedirArbitro(c, cfg.model, { kind: r.kind, song: r.song, ref: r.ref, dicho: past.trim(), variantes: cur.length ? cur : [past.trim()] }, my.signal);
+        const v = await pedirArbitro(c, cfg.model, { kind: r.kind, song: r.song, ref: r.ref, dicho: past.trim(), variantes: cur.length ? cur : [past.trim()], idioma: cfg.idioma }, my.signal);
         if (!on() || ctl !== my) return; ctl = null; aiOk(true);
         const p = puntosArbitro(v, r.kind, r.song, r.ref, r.sec), leak = [r.song.title, r.song.artist, ...r.song.owners].some(x => heard(v.frase || '', x));
-        if (p === null && !over) return void mic('Te sigo escuchando');
+        if (p === null && !over) return void mic(L('Te sigo escuchando', 'Still listening'));
         return verdict(r, p || 0, p || leak ? '' : v.frase);
       } catch (e) { if (!on() || ctl !== my) return; ctl = null; aiOk(false, e); }
       finally { clearTimeout(t); if (!ctl) { $('mic').classList.remove('think'); } }
@@ -2874,7 +2919,7 @@ function answer(r, i) {
   r.clear = stopAll; again($('clock'), 'run');
   listen((alts, fin) => {
     if (!on()) return; clearTimeout(quiet);
-    if (ctl) { const x = ctl; ctl = null; x.abort(); $('mic').classList.remove('think'); mic('Micro escuchando'); }
+    if (ctl) { const x = ctl; ctl = null; x.abort(); $('mic').classList.remove('think'); mic(L('Micro escuchando', 'Mic listening')); }
     if (closed) past += ' ' + cur[0]; closed = fin; cur = alts;
     const got = ['ano', 'linea'].includes(r.kind) ? 0 : local();
     if (got > 0) return verdict(r, got);
@@ -2885,25 +2930,27 @@ function answer(r, i) {
 async function verdict(r, pts, why = '') {
   if (!live(r) || r.phase !== 'answer') return; r.clear?.(); r.phase = 'judged';
   const t = G.teams[r.team];
-  if (pts > 0) { t.pts += pts; burst(COLORS[r.team], 60 + pts * 40); draw(); return finish(r, `${r.kind === 'ano' && pts < 3 ? '¡Casi!' : '¡Correcto!'} ${pts} ${pts === 1 ? 'punto' : 'puntos'} para ${t.name}.`); }
+  if (pts > 0) { t.pts += pts; burst(COLORS[r.team], 60 + pts * 40); draw(); return finish(r, `${r.kind === 'ano' && pts < 3 ? L('¡Casi!', 'Close!') : L('¡Correcto!', 'Correct!')} ${pts} ${pts === 1 ? L('punto', 'point') : L('puntos', 'points')} ${L('para', 'for')} ${t.name}.`); }
   r.out.add(r.team); draw(); again($('stage'), 'shake');
-  if (r.kind === 'linea' || r.out.size === G.teams.length) return finish(r, why || 'No era eso.');
-  await say(`${why || 'No es eso.'} ¡Rebote!`, '¡Rebote!'); if (live(r)) resume(r);
+  if (r.kind === 'linea' || r.out.size === G.teams.length) return finish(r, why || L('No era eso.', 'That was not it.'));
+  await say(`${why || L('No es eso.', 'Not that.')} ${L('¡Rebote!', 'Steal!')}`, L('¡Rebote!', 'Steal!')); if (live(r)) resume(r);
 }
 // El año de la canción con la que se compara no se dice al preguntar, solo en la solución.
-const anoRef = r => r.kind === 'linea' ? `${cleanTitle(r.ref.title)} es del ${r.ref.year}.` : '';
+const anoRef = r => r.kind === 'linea' ? `${cleanTitle(r.ref.title)} ${L('es del', 'is from')} ${r.ref.year}.` : '';
 function tarjeta(r) {
   const s = r.song, title = cleanTitle(s.title);
   G.past.push(s); $('hint').textContent = ''; $('card').hidden = false;
-  $('card').innerHTML = `${s.art ? `<img alt="" src="${esc(s.art)}">` : ''}<div><b>${esc(title)}</b>${esc(s.artist.replace(/;/g, ', '))}${players().length > 1 ? `<br><small>En la lista de ${esc(s.owners.join(' y '))}</small>` : ''}${anoRef(r) ? `<br><small>${esc(anoRef(r))}</small>` : ''}</div>${s.year ? `<span class="y">${s.year}</span>` : ''}`;
+  $('card').innerHTML = `${s.art ? `<img alt="" src="${esc(s.art)}">` : ''}<div><b>${esc(title)}</b>${esc(s.artist.replace(/;/g, ', '))}${players().length > 1 ? `<br><small>${L('En la lista de', 'On the list of')} ${esc(s.owners.join(L(' y ', ' and ')))}</small>` : ''}${anoRef(r) ? `<br><small>${esc(anoRef(r))}</small>` : ''}</div>${s.year ? `<span class="y">${s.year}</span>` : ''}`;
   if (s.year && !calm) { const y = $('card').querySelector('.y'), t0 = performance.now(); (function step(n) { const k = Math.min(1, (n - t0) / 1100); y.textContent = Math.round(s.year - 60 * (1 - k) ** 3); if (k < 1) requestAnimationFrame(step); })(t0); }
 }
+const eraTal = s => { const t = cleanTitle(s.title), a = artistsOf(s.artist)[1] || s.artist; return L(`Era ${t}, de ${a}${s.year ? `, del ${s.year}` : ''}.`, `It was ${t}, by ${a}${s.year ? `, from ${s.year}` : ''}.`); };
+const listaDe = s => L(`Está en la lista de ${s.owners.join(' y ')}.`, `It is on the list of ${s.owners.join(' and ')}.`);
 async function finish(r, lead) {
   if (['done', 'reveal'].includes(r.phase)) return; clearTimeout(r.tail); clearTimeout(r.who); r.clear?.(); r.phase = 'reveal'; r.tries++; draw();
-  const s = r.song, title = cleanTitle(s.title), last = G.n >= G.total;
+  const s = r.song, last = G.n >= G.total;
   tarjeta(r);
-  pause(); await say(`${lead} Era ${title}, de ${artistsOf(s.artist)[1] || s.artist}${s.year ? `, del ${s.year}` : ''}.${r.kind === 'quien' ? ` Está en la lista de ${s.owners.join(' y ')}.` : ''} ${anoRef(r)}`, lead);
-  if (!live(r)) return; $('next').textContent = last ? 'Ver el resultado' : 'Siguiente'; phase('done');
+  pause(); await say(`${lead} ${eraTal(s)}${r.kind === 'quien' ? ' ' + listaDe(s) : ''} ${anoRef(r)}`, lead);
+  if (!live(r)) return; $('next').textContent = last ? L('Ver el resultado', 'See the result') : L('Siguiente', 'Next'); phase('done');
   if (au.ended || au.currentTime > 20) au.currentTime = 0; au.volume = cfg.vol / 100 * .45; play(); autoNext(r); $('heard').textContent = '';
   listen(a => live(r) && r.phase === 'done' && a.some(x => /\b(siguiente|seguent|continua|next)\b/.test(norm(x))) && next());
 }
@@ -2918,27 +2965,27 @@ async function ending() {
   const top = Math.max(...G.teams.map(t => t.pts)), w = G.teams.filter(t => t.pts === top).map(t => t.name); draw();
   $('podium').innerHTML = G.teams.map((t, i) => `<div style="--c:${COLORS[i]};--p:${top ? t.pts / top : 0};animation-delay:${i * 250}ms"><b>${t.pts}</b>${esc(t.name)}</div>`).join('');
   if (top) for (let k = 0; k < 6; k++) setTimeout(() => R === r && burst(COLORS[G.teams.findIndex(t => t.pts === top)], 80), 700 + k * 800);
-  await say(G.error && !G.n ? 'No puedo poner la música.' : !G.n ? 'No encuentro el audio de estas canciones.' : top === 0 ? 'Nadie ha puntuado. ¡Revancha!' : w.length > 1 ? `¡Empate entre ${w.join(' y ')} con ${top}!` : `¡Ganan ${w[0]} con ${top} ${top === 1 ? 'punto' : 'puntos'}!`);
+  await say(G.error && !G.n ? L('No puedo poner la música.', 'I cannot play the music.') : !G.n ? L('No encuentro el audio de estas canciones.', 'I cannot find audio for these songs.') : top === 0 ? L('Nadie ha puntuado. ¡Revancha!', 'Nobody scored. Rematch!') : w.length > 1 ? L(`¡Empate entre ${w.join(' y ')} con ${top}!`, `${w.join(' and ')} tie with ${top}!`) : L(`¡Ganan ${w[0]} con ${top} ${top === 1 ? 'punto' : 'puntos'}!`, `${w[0]} win with ${top} ${top === 1 ? 'point' : 'points'}!`));
   if (G && R === r) { micOff(); mic(''); }
 }
-function leave() { if (G?.phone) difundir({ t: 'espera', msg: 'Partida terminada. Espera a la siguiente.' }); $('teams').innerHTML = ''; clearTimeout(R?.tail); clearTimeout(R?.who); R?.clear?.(); G = R = null; document.body.dataset.phase = ''; micOff(); window.speechSynthesis?.cancel(); document.body.classList.remove('talk'); au.pause(); $('game').hidden = true; $('setup').hidden = false; tab('jugar'); drawSetup(); }
+function leave() { if (G?.phone) difundir({ t: 'espera', msg: L('Partida terminada. Espera a la siguiente.', 'Game over. Wait for the next one.') }); $('teams').innerHTML = ''; clearTimeout(R?.tail); clearTimeout(R?.who); R?.clear?.(); G = R = null; document.body.dataset.phase = ''; micOff(); window.speechSynthesis?.cancel(); document.body.classList.remove('talk'); au.pause(); $('game').hidden = true; $('setup').hidden = false; tab('jugar'); drawSetup(); }
 $('quit').onclick = $('again').onclick = leave; $('next').onclick = next;
 $('ok').onclick = () => verdict(R, { titulo: 1, artista: 1, quien: 1 }[R.kind] ? speedPoints(R.sec) : R.kind === 'ano' ? 3 : 2); $('ko').onclick = () => verdict(R, 0);
-$('reveal').onclick = () => G.phone ? cerrar(R) : finish(R, 'Nadie la sabía.');
-$('typed').onsubmit = e => { e.preventDefault(); const v = $('ans').value; if (v.trim() && R?.phase === 'answer') { const p = judge(R.kind, v, R.song, R.sec, R.ref); p === null ? $('heard').textContent = 'No entiendo esa respuesta, prueba otra vez.' : verdict(R, p); } };
+$('reveal').onclick = () => G.phone ? cerrar(R) : finish(R, L('Nadie la sabía.', 'Nobody knew it.'));
+$('typed').onsubmit = e => { e.preventDefault(); const v = $('ans').value; if (v.trim() && R?.phase === 'answer') { const p = judge(R.kind, v, R.song, R.sec, R.ref); p === null ? $('heard').textContent = L('No entiendo esa respuesta, prueba otra vez.', 'I do not understand that answer, try again.') : verdict(R, p); } };
 const buzz = i => { if (R && !G.phone && i < G.teams.length && !R.out.has(i) && ['play', 'buzz'].includes(R.phase)) answer(R, i); };
 $('teams').onclick = e => { if (G?.phone) return; const b = e.target.closest('[data-b]'); if (!b) return; const i = +b.dataset.b;
   // Si el micro ha entendido mal el equipo, se toca el correcto.
   if (R?.phase === 'answer' && i !== R.team && !R.out.has(i)) { R.clear?.(); answer(R, i); } else buzz(i); };
 addEventListener('keydown', e => { if (!R || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (/^[1-4]$/.test(e.key)) buzz(e.key - 1); else if (e.key === 'f') full(); });
 const setKey = k => { clave = k; cliente = null; aiFails = 0; try { k ? localStorage.setItem(KEYK, k) : localStorage.removeItem(KEYK); } catch {} $('kin').value = ''; drawSetup(); };
-$('ksave').onclick = () => { const k = $('kin').value.trim(); if (!/^sk-ant-/.test(k)) return void ($('ai').textContent = 'Eso no parece una clave de Claude: empiezan por sk-ant-.'); setKey(k); $('ktest').click(); };
+$('ksave').onclick = () => { const k = $('kin').value.trim(); if (!/^sk-ant-/.test(k)) return void ($('ai').textContent = L('Eso no parece una clave de Claude: empiezan por sk-ant-.', 'That does not look like a Claude key: they start with sk-ant-.')); setKey(k); $('ktest').click(); };
 $('kdel').onclick = () => setKey('');
 $('ktest').onclick = async () => {
-  const c = claude(), t0 = performance.now(); if (!c) return; $('ktest').disabled = true; $('ai').textContent = 'Preguntando a Claude…';
+  const c = claude(), t0 = performance.now(); if (!c) return; $('ktest').disabled = true; $('ai').textContent = L('Preguntando a Claude…', 'Asking Claude…');
   try { const v = await pedirArbitro(c, cfg.model, { kind: 'titulo', song: { title: 'Smells Like Teen Spirit', artist: 'Nirvana', owners: [] }, variantes: ['esmels laik tin espirit', 'es mes like tin spirit'] });
-    $('ai').textContent = `${v.resultado === 'correcta' ? 'Funciona' : 'Contesta, pero ha fallado la prueba'}: ha tardado ${((performance.now() - t0) / 1000).toFixed(1).replace('.', ',')} segundos.`; }
-  catch (e) { $('ai').textContent = e.status === 401 ? 'La clave no es válida.' : e.status === 400 && /credit/i.test(e.message) ? 'La cuenta no tiene saldo.' : e.status === 429 ? 'Demasiadas peticiones o límite de gasto alcanzado.' : `No ha funcionado (${e.status || 'sin conexión'}). Prueba otra vez.`; aiFails = 0; }
+    $('ai').textContent = `${v.resultado === 'correcta' ? L('Funciona', 'It works') : L('Contesta, pero ha fallado la prueba', 'It answers, but failed the test')}: ${((performance.now() - t0) / 1000).toFixed(1).replace('.', L(',', '.'))} ${L('segundos', 'seconds')}.`; }
+  catch (e) { $('ai').textContent = e.status === 401 ? L('La clave no es válida.', 'The key is not valid.') : e.status === 400 && /credit/i.test(e.message) ? L('La cuenta no tiene saldo.', 'The account has no credit.') : e.status === 429 ? L('Demasiadas peticiones o límite de gasto alcanzado.', 'Too many requests or spending limit reached.') : L(`No ha funcionado (${e.status || 'sin conexión'}). Prueba otra vez.`, `It did not work (${e.status || 'no connection'}). Try again.`); aiFails = 0; }
   $('ktest').disabled = false;
 };
 // ---------- Modo móviles: cada jugador responde desde su teléfono ----------
@@ -2973,7 +3020,7 @@ function abrirNube(code, clave, ocupada) {
   ws.onclose = e => {
     if (nube !== ws) return; nubeOk = false; cortar(); pintarGente();
     if (e.code === 4003) return ocupada();
-    if (e.code === 4000) { for (const p of pubs) p.close(); pubs = []; } if (e.code === 4000) return void ($('roomMsg').textContent = 'El juego está abierto en otra pestaña. Deja abierta solo una y recarga.');
+    if (e.code === 4000) { for (const p of pubs) p.close(); pubs = []; } if (e.code === 4000) return void ($('roomMsg').textContent = L('El juego está abierto en otra pestaña. Deja abierta solo una y recarga.', 'The game is open in another tab. Keep only one open and reload.'));
     setTimeout(() => nube === ws && abrirNube(code, clave, ocupada), vivo ? 500 : 5000);
   };
 }
@@ -2995,7 +3042,7 @@ function abrirReserva(code) {
 
 async function abrirSala() {
   if (peer) return;
-  try { await Promise.all([window.Peer || lib('peerjs.js'), window.qrcode || lib('qr.js'), window.Reserva || lib('reserva.js').catch(() => {})]); } catch { return void ($('roomMsg').textContent = 'No se ha podido preparar la sala. Recarga la página.'); }
+  try { await Promise.all([window.Peer || lib('peerjs.js'), window.qrcode || lib('qr.js'), window.Reserva || lib('reserva.js').catch(() => {})]); } catch { return void ($('roomMsg').textContent = L('No se ha podido preparar la sala. Recarga la página.', 'The room could not be set up. Reload the page.')); }
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let vieja = '', clave = ''; try { vieja = sessionStorage.getItem('sala') || ''; clave = sessionStorage.getItem('clave') || ''; } catch {}
   if (!clave) { clave = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.setItem('clave', clave); } catch {} }
   const probar = code => {
@@ -3006,7 +3053,7 @@ async function abrirSala() {
     p.on('open', pintarSala);
     p.on('connection', con => { if (!nube) despertar(); con.on('data', m => recibir(con, m)); con.on('close', () => { for (const g of gente.values()) if (g.con === con) g.con = null; pintarGente(); }); });
     p.on('disconnected', () => { if (!p.destroyed) setTimeout(() => { try { p.disconnected && !p.destroyed && p.reconnect(); } catch {} }, 2000); });
-    p.on('error', e => { if (e.type === 'unavailable-id') { p.destroy(); nubeOk || nube?.readyState === 0 ? setTimeout(directa, 5000, code) : nueva(); } else if (!p.open && !nubeOk) $('roomMsg').textContent = 'No hay conexión con la sala. Comprueba internet; lo sigo intentando.'; });
+    p.on('error', e => { if (e.type === 'unavailable-id') { p.destroy(); nubeOk || nube?.readyState === 0 ? setTimeout(directa, 5000, code) : nueva(); } else if (!p.open && !nubeOk) $('roomMsg').textContent = L('No hay conexión con la sala. Comprueba internet; lo sigo intentando.', 'No connection to the room. Check your internet; I will keep trying.'); });
   };
   const nueva = () => probar(Array.from(crypto.getRandomValues(new Uint8Array(5)), b => A[b % 32]).join(''));
   vieja ? probar(vieja) : nueva();
@@ -3014,19 +3061,19 @@ async function abrirSala() {
 function pintarSala() {
   try { sessionStorage.setItem('sala', sala); } catch {}
   $('code').textContent = sala; $('roomMsg').textContent = ''; $('try').disabled = false; pintarGente();
-  const url = new URL('movil.html?sala=' + sala, BASE).href, q = qrcode(0, 'M'); q.addData(url); q.make();
+  const url = new URL('movil.html?sala=' + sala + L('', '&i=en'), BASE).href, q = qrcode(0, 'M'); q.addData(url); q.make();
   $('qr').innerHTML = q.createSvgTag({ scalable: true, margin: 0 }); $('qr').href = url;
 }
 // Mando de prueba: una ventana que hace de móvil en el mismo ordenador.
 let mandos = [];
 $('try').onclick = () => {
-  const k = mandos.length, w = open(window.MOVIL ? 'about:blank' : `movil.html?sala=${sala}&prueba=1`, 'mando' + Date.now(), `width=400,height=720,left=${40 + k * 60},top=${40 + k * 30}`);
-  if (!w) return void ($('roomMsg').textContent = 'El navegador ha bloqueado la ventana. Permite las ventanas emergentes y prueba otra vez.');
-  mandos.push(w); if (window.MOVIL) { w.document.write(window.MOVIL.replace('/*SALA*/', () => `window.SALA=${JSON.stringify(sala)};window.PEER_OPTS=${JSON.stringify(window.PEER_OPTS || {})};`)); w.document.close(); }
+  const k = mandos.length, w = open(window.MOVIL ? 'about:blank' : `movil.html?sala=${sala}&prueba=1${L('', '&i=en')}`, 'mando' + Date.now(), `width=400,height=720,left=${40 + k * 60},top=${40 + k * 30}`);
+  if (!w) return void ($('roomMsg').textContent = L('El navegador ha bloqueado la ventana. Permite las ventanas emergentes y prueba otra vez.', 'The browser blocked the window. Allow pop-ups and try again.'));
+  mandos.push(w); if (window.MOVIL) { w.document.write(window.MOVIL.replace('/*SALA*/', () => `window.SALA=${JSON.stringify(sala)};window.IDIOMA=${JSON.stringify(cfg.idioma)};window.PEER_OPTS=${JSON.stringify(window.PEER_OPTS || {})};`)); w.document.close(); }
 };
 function pintarGente() {
   const l = [...gente.values()];
-  $('people').innerHTML = l.length ? l.map(p => `<span class="chip ${p.con ? '' : 'off'}" style="--c:${p.color}"><i class="dot"></i>${esc(p.name)}<button data-kick="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}">×</button></span>`).join('') : '<p class="dim">Todavía no ha entrado nadie.</p>';
+  $('people').innerHTML = l.length ? l.map(p => `<span class="chip ${p.con ? '' : 'off'}" style="--c:${p.color}"><i class="dot"></i>${esc(p.name)}<button data-kick="${esc(p.id)}" aria-label="${L('Quitar a', 'Remove')} ${esc(p.name)}">×</button></span>`).join('') : `<p class="dim">${L('Todavía no ha entrado nadie.', 'Nobody has joined yet.')}</p>`;
   resumen(); if (G?.phone) draw();
 }
 $('people').onclick = e => { const id = e.target.dataset.kick, p = gente.get(id); if (!p) return; enviar(p, { t: 'fuera' }); p.con?.close(); gente.delete(id); pintarGente(); };
@@ -3041,7 +3088,7 @@ function recibir(con, m) {
     if (!p) gente.set(id, p = { id, pts: 0, color: PC[gente.size % PC.length], alReves: Math.random() < .5 });
     let name = base; for (let k = 2; [...gente.values()].some(o => o !== p && norm(o.name || '') === norm(name)); k++) name = `${base} ${k}`;
     p.name = name; if (p.con && p.con !== con) p.con.close(); p.con = con; con.pid = id;
-    con.send({ t: 'dentro', name, color: p.color, ...insignias(p) }); const r = R, a = r?.resp?.get(id);
+    con.send({ t: 'dentro', i: cfg.idioma, name, color: p.color, ...insignias(p) }); const r = R, a = r?.resp?.get(id);
     if (ahora.t === 'q' && r?.phase === 'play') con.send(barajar(p, { ...ahora, quedan: Math.max(0, SEGUNDOS - (performance.now() - r.t0) / 1000), hecho: !!a?.fin, ano: a?.ano, pts: a?.pts || 0 })); else con.send(ahora.t === 'q' ? { t: 'espera' } : ahora);
     return pintarGente();
   }
@@ -3059,7 +3106,7 @@ async function responder(p, m) {
   let parte = 0;
   if (r.kind === 'ano') {
     // El año se guarda y se puntúa al final, para no dar pistas a los demás.
-    const y = parseYear(texto); a.busy = false; if (!y) { a.tries--; return enviar(p, { t: 'otra', msg: 'Escribe un año, por ejemplo 1998.' }); }
+    const y = parseYear(texto); a.busy = false; if (!y) { a.tries--; return enviar(p, { t: 'otra', msg: L('Escribe un año, por ejemplo 1998.', 'Type a year, for example 1998.') }); }
     a.ano = y; a.sec = sec; a.fin = true; enviar(p, { t: 'v', ano: y }); draw(); if (todos(r)) cerrar(r); return;
   }
   else if (r.kind === 'quien') parte = r.song.owners.includes(texto) ? 1 : 0;
@@ -3067,7 +3114,7 @@ async function responder(p, m) {
   // Si no coincide tal cual, Claude decide si es la respuesta mal escrita o abreviada. El tiempo ya está contado.
   const c = !parte && libre && claude();
   if (c) { draw(); enviar(p, { t: 'mira' }); const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
-    try { const v = await pedirArbitro(c, cfg.model, { kind: r.kind, song: r.song, ref: r.ref, variantes: [texto], escrito: true }, ctl.signal); aiOk(true); parte = v.resultado === 'correcta' ? 1 : 0; } catch (e) { aiOk(false, e); } clearTimeout(t); }
+    try { const v = await pedirArbitro(c, cfg.model, { kind: r.kind, song: r.song, ref: r.ref, variantes: [texto], escrito: true, idioma: cfg.idioma }, ctl.signal); aiOk(true); parte = v.resultado === 'correcta' ? 1 : 0; } catch (e) { aiOk(false, e); } clearTimeout(t); }
   a.busy = false; if (!live(r) || !['play', 'cierre'].includes(r.phase)) return;
   if (parte) { a.pts = puntosRapidez(sec, parte); a.sec = sec; p.pts += a.pts; a.fin = true; }
   else if (!libre || a.tries >= 3 || r.phase === 'cierre') a.fin = true;
@@ -3077,22 +3124,22 @@ async function responder(p, m) {
 const todos = r => { const l = conectados(); return l.length && l.every(p => r.resp.get(p.id)?.fin); };
 
 function empezarMoviles() {
-  if (!conectados().length) { $('msg').textContent = 'Primero tiene que entrar alguien con el móvil: usa el código o abre un mando de prueba.'; tab('equipos'); return; }
+  if (!conectados().length) { $('msg').textContent = L('Primero tiene que entrar alguien con el móvil: usa el código o abre un mando de prueba.', 'Somebody has to join with a phone first: use the code or open a test controller.'); tab('equipos'); return; }
   if (!enFull() && !framed && !mandos.some(w => !w.closed)) full();
   for (const p of gente.values()) p.pts = p.racha = 0;
   micOk = false; aiFails = 0;
   G = { phone: true, teams: [], deck: buildDeck(mazos()), total: 0, n: 0, past: [], bag: [] }; G.total = Math.min(+cfg.rounds, G.deck.length);
   const r = R = { phase: 'intro', out: new Set() };
-  $('setup').hidden = true; $('game').hidden = false; $('card').hidden = true; $('heard').textContent = $('hint').textContent = ''; mic(''); draw(); difundir({ t: 'espera', msg: '¡Empezamos! Mira la tele.' }); G.next = fetchNext();
-  say('Tenéis treinta segundos por canción. Cuanto más rápido, más puntos.', '¡A jugar!').then(() => live(r) && round());
+  $('setup').hidden = true; $('game').hidden = false; $('card').hidden = true; $('heard').textContent = $('hint').textContent = ''; mic(''); draw(); difundir({ t: 'espera', msg: L('¡Empezamos! Atento a las preguntas.', 'Here we go! Get ready for the questions.') }); G.next = fetchNext();
+  say(L('¡Atentos a las preguntas sobre las canciones! Tenéis treinta segundos: cuanto más rápido, más puntos.', 'Get ready for the questions about the songs! You have thirty seconds: the faster you are, the more points.'), L('¡Atentos a las preguntas sobre las canciones!', 'Get ready for the questions about the songs!')).then(() => live(r) && round());
 }
 async function rondaMoviles(r) {
   for (const p of gente.values()) p.alReves = Math.random() < .5;
   r.resp = new Map(); r.phase = 'lee'; difundir({ t: 'lee', q: r.q, n: r.n, total: G.total });
-  await say((r.n === G.total ? '¡Última canción! ' : '') + r.q, r.q); if (!live(r)) return; if (r.bad) return swap(r);
+  await say((r.n === G.total ? L('¡Última canción! ', 'Last song! ') : '') + r.q, r.q); if (!live(r)) return; if (r.bad) return swap(r);
   au.currentTime = 0; await Promise.race([play(), wait(3000)]); if (!live(r)) return; if (r.bad) return swap(r);
   r.t0 = performance.now(); r.phase = 'play'; again($('clock'), 'run');
-  difundir({ t: 'q', n: r.n, total: G.total, kind: r.kind, q: r.q, quedan: SEGUNDOS, segundos: SEGUNDOS, opciones: r.kind === 'linea' ? ['Antes', 'Después'] : r.kind === 'quien' ? players().map(p => p.name) : null });
+  difundir({ t: 'q', n: r.n, total: G.total, kind: r.kind, q: r.q, quedan: SEGUNDOS, segundos: SEGUNDOS, opciones: r.kind === 'linea' ? L(['Antes', 'Después'], ['Before', 'After']) : r.kind === 'quien' ? players().map(p => p.name) : null });
   draw(); r.tail = setTimeout(() => cerrar(r), SEGUNDOS * 1000 + 400);
 }
 function cerrar(r) {
@@ -3134,25 +3181,25 @@ function puntuarAnos(r) {
 async function finMoviles(r) {
   if (r.kind === 'ano') puntuarAnos(r);
   r.phase = 'reveal'; const s = r.song, t = cleanTitle(s.title), ok = [...gente.values()].filter(p => r.resp.get(p.id)?.pts).sort((a, b) => r.resp.get(b.id).pts - r.resp.get(a.id).pts);
-  const orden = [...gente.values()].sort((a, b) => b.pts - a.pts), sol = `${t}, de ${s.artist.replace(/;/g, ', ')}${s.year ? ` (${s.year})` : ''}`;
+  const orden = [...gente.values()].sort((a, b) => b.pts - a.pts), sol = `${t}, ${L('de', 'by')} ${s.artist.replace(/;/g, ', ')}${s.year ? ` (${s.year})` : ''}`;
   for (const p of gente.values()) p.racha = r.resp.get(p.id)?.pts ? (p.racha || 0) + 1 : 0;
   const robada = repartir(orden), rey = gente.get(G.corona);
-  for (const p of gente.values()) enviar(p, { t: 'r', ...insignias(p), nota: robada && p === rey ? `¡Le has quitado la corona a ${robada.name}!` : robada === p ? `${rey.name} te ha quitado la corona.` : '', ok: !!r.resp.get(p.id)?.pts, pts: r.resp.get(p.id)?.pts || 0, ano: r.resp.get(p.id)?.ano, exacto: r.resp.get(p.id)?.exacto, total: p.pts, pos: orden.findIndex(o => o.pts === p.pts) + 1, de: orden.length, sol });
+  for (const p of gente.values()) enviar(p, { t: 'r', ...insignias(p), nota: robada && p === rey ? L(`¡Le has quitado la corona a ${robada.name}!`, `You took the crown from ${robada.name}!`) : robada === p ? L(`${rey.name} te ha quitado la corona.`, `${rey.name} took your crown.`) : '', ok: !!r.resp.get(p.id)?.pts, pts: r.resp.get(p.id)?.pts || 0, ano: r.resp.get(p.id)?.ano, exacto: r.resp.get(p.id)?.exacto, total: p.pts, pos: orden.findIndex(o => o.pts === p.pts) + 1, de: orden.length, sol });
   ahora = { t: 'espera' }; draw(); if (ok[0]) burst(ok[0].color, 150);
   const cerca = ok.filter(p => Math.abs(r.resp.get(p.id).ano - s.year) === Math.min(...ok.map(o => Math.abs(r.resp.get(o.id).ano - s.year))));
-  const nombres = cerca.length > 2 ? `${cerca[0].name} y ${cerca.length - 1} más` : cerca.map(p => p.name).join(' y ');
-  const lead = r.kind === 'ano' && ok.length ? (r.resp.get(cerca[0].id).exacto ? `¡${nombres}, en el clavo!` : `¡${nombres}, lo más cerca!`) : !ok.length ? '¡Nadie la ha acertado!' : ok.length === 1 ? `¡Solo ${ok[0].name}!` : `¡Qué rapidez, ${ok[0].name}!`;
+  const nombres = cerca.length > 2 ? L(`${cerca[0].name} y ${cerca.length - 1} más`, `${cerca[0].name} and ${cerca.length - 1} more`) : cerca.map(p => p.name).join(L(' y ', ' and '));
+  const lead = r.kind === 'ano' && ok.length ? (r.resp.get(cerca[0].id).exacto ? L(`¡${nombres}, en el clavo!`, `${nombres}, spot on!`) : L(`¡${nombres}, lo más cerca!`, `${nombres}, the closest!`)) : !ok.length ? L('¡Nadie la ha acertado!', 'Nobody got it!') : ok.length === 1 ? L(`¡Solo ${ok[0].name}!`, `Only ${ok[0].name}!`) : L(`¡Qué rapidez, ${ok[0].name}!`, `So fast, ${ok[0].name}!`);
   tarjeta(r); $('heard').textContent = ok.slice(0, 3).map(p => `${p.name}${r.kind === 'ano' ? ` (${r.resp.get(p.id).ano})` : ''} +${r.resp.get(p.id).pts}`).join(' · ');
   au.volume = cfg.vol / 100 * .3;
-  await say(`${lead} ${r.kind === 'quien' ? `Está en la lista de ${s.owners.join(' y ')}.` : `Era ${t}, de ${artistsOf(s.artist)[1] || s.artist}${s.year ? `, del ${s.year}` : ''}.`} ${anoRef(r)}${robada ? `${anoRef(r) ? ' ' : ''}¡${rey.name} le quita la corona a ${robada.name}!` : ''}`, lead);
-  if (!live(r)) return; $('next').textContent = G.n >= G.total ? 'Ver el resultado' : 'Siguiente'; phase('done'); if (au.ended) au.currentTime = 0; play(); autoNext(r);
+  await say(`${lead} ${r.kind === 'quien' ? listaDe(s) : eraTal(s)} ${anoRef(r)}${robada ? `${anoRef(r) ? ' ' : ''}${L(`¡${rey.name} le quita la corona a ${robada.name}!`, `${rey.name} takes the crown from ${robada.name}!`)}` : ''}`, lead);
+  if (!live(r)) return; $('next').textContent = G.n >= G.total ? L('Ver el resultado', 'See the result') : L('Siguiente', 'Next'); phase('done'); if (au.ended) au.currentTime = 0; play(); autoNext(r);
 }
 async function finalMoviles() {
   const r = R, l = [...gente.values()].sort((a, b) => b.pts - a.pts), top = l[0]?.pts || 0, w = l.filter(p => p.pts === top);
-  l.forEach(p => enviar(p, { t: 'fin', total: p.pts, pos: l.findIndex(o => o.pts === p.pts) + 1, de: l.length })); ahora = { t: 'espera', msg: 'Partida terminada. Espera a la siguiente.' };
+  l.forEach(p => enviar(p, { t: 'fin', total: p.pts, pos: l.findIndex(o => o.pts === p.pts) + 1, de: l.length })); ahora = { t: 'espera', msg: L('Partida terminada. Espera a la siguiente.', 'Game over. Wait for the next one.') };
   $('podium').innerHTML = l.slice(0, 5).map((p, i) => `<div style="--c:${p.color};--p:${top ? p.pts / top : 0};animation-delay:${(4 - i) * 250}ms">${G.corona === p.id ? `<i class="cor">${CORONA}</i>` : ''}<b>${p.pts}</b>${esc(p.name)}</div>`).join('');
   if (top) for (let k = 0; k < 6; k++) setTimeout(() => R === r && burst(w[0].color, 80), 1200 + k * 800);
-  await say(G.error && !G.n ? 'No puedo poner la música.' : !G.n ? 'No encuentro el audio de estas canciones.' : !top ? 'Nadie ha puntuado. ¡Revancha!' : w.length > 1 ? `¡Empate entre ${w.map(p => p.name).join(' y ')}!` : `¡Gana ${w[0].name} con ${top} puntos!`);
+  await say(G.error && !G.n ? L('No puedo poner la música.', 'I cannot play the music.') : !G.n ? L('No encuentro el audio de estas canciones.', 'I cannot find audio for these songs.') : !top ? L('Nadie ha puntuado. ¡Revancha!', 'Nobody scored. Rematch!') : w.length > 1 ? L(`¡Empate entre ${w.map(p => p.name).join(' y ')}!`, `${w.map(p => p.name).join(' and ')} tie!`) : L(`¡Gana ${w[0].name} con ${top} puntos!`, `${w[0].name} wins with ${top} points!`));
 }
 function dibujarMoviles(p) {
   const play = p === 'play' || p === 'cierre';
@@ -3165,7 +3212,7 @@ function dibujarMoviles(p) {
   l.forEach((g, i) => { let e = old.get(g.id); if (!e) { e = document.createElement('div'); e.className = 'player'; e.dataset.id = g.id; e.innerHTML = `<i class="dot"></i><b></b><span class="fue"></span><i class="cor">${CORONA}</i><i class="caca">${CACA}</i><span class="n"></span>`; } old.delete(g.id); e.style.setProperty('--c', g.color);
     const a = R?.resp?.get(g.id), n = e.lastElementChild; e.children[1].textContent = g.name; if (n.textContent !== String(g.pts)) { n.textContent = g.pts; again(n, 'pop'); }
     e.classList.toggle('ok', !!a?.pts); e.classList.toggle('dicho', !!a?.ano && !a.pts && play); e.classList.toggle('ko', !!a?.fin && !a.pts && !(a.ano && play)); e.classList.toggle('busy', !!a?.busy); e.classList.toggle('off', !g.con);
-    const s = insignias(g), f = e.children[2]; e.classList.toggle('rey', s.corona); e.classList.toggle('sucio', s.caca); if (f.dataset.n !== String(s.racha)) { f.dataset.n = s.racha; f.innerHTML = s.racha ? fuego(s.racha) : ''; if (s.racha) { f.title = `${s.racha} aciertos seguidos`; again(f, 'sube'); } } if (box.children[i] !== e) box.insertBefore(e, box.children[i] || null); });
+    const s = insignias(g), f = e.children[2]; e.classList.toggle('rey', s.corona); e.classList.toggle('sucio', s.caca); if (f.dataset.n !== String(s.racha)) { f.dataset.n = s.racha; f.innerHTML = s.racha ? fuego(s.racha) : ''; if (s.racha) { f.title = L(`${s.racha} aciertos seguidos`, `${s.racha} in a row`); again(f, 'sube'); } } if (box.children[i] !== e) box.insertBefore(e, box.children[i] || null); });
   old.forEach(e => e.remove());
   const rey = box.querySelector('.rey'); if (rey && rey !== reyVieja) { vuelaCorona(deCorona, rey); if (reyVieja?.isConnected) again(reyVieja, 'triste'); }
   if (!sinMovimiento()) for (const [e, a] of cajas) { if (!e.isConnected) continue; const b = e.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top; if (a.width && (Math.abs(x) > 2 || Math.abs(y) > 2)) {
@@ -3173,9 +3220,46 @@ function dibujarMoviles(p) {
     const sube = e === rey && rey !== reyVieja && reyVieja; e.animate(sube ? [{ transform: `translate(${x}px,${y}px)`, zIndex: 5 }, { transform: `translate(${x}px,${y - 26}px) scale(1.16)`, zIndex: 5, offset: .3 }, { transform: 'translate(0,-26px) scale(1.16)', zIndex: 5, offset: .75 }, { transform: 'none', zIndex: 5 }] : [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: sube ? 1500 : 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); } }
   $('eq').hidden = !play; $('clock').hidden = !play; $('bar').hidden = true; $('podium').hidden = p !== 'end';
   $('clock').style.setProperty('--c', 'var(--gold)'); $('clock').style.setProperty('--t', SEGUNDOS + 's');
-  $('typed').hidden = $('ok').hidden = $('ko').hidden = true; $('reveal').hidden = p !== 'play'; $('reveal').textContent = 'Terminar ya'; $('next').hidden = p !== 'done'; $('again').hidden = p !== 'end';
-  if (play) { const c = conectados(); $('heard').textContent = `${c.filter(x => R.resp.get(x.id)?.fin).length} de ${c.length} han respondido`; }
+  $('typed').hidden = $('ok').hidden = $('ko').hidden = true; $('reveal').hidden = p !== 'play'; $('reveal').textContent = L('Terminar ya', 'End now'); $('next').hidden = p !== 'done'; $('again').hidden = p !== 'end';
+  if (play) { const c = conectados(); $('heard').textContent = `${c.filter(x => R.resp.get(x.id)?.fin).length} ${L('de', 'of')} ${c.length} ${L('han respondido', 'have answered')}`; }
 }
+
+// ---------- Idioma ----------
+// Inglés de los textos fijos de la página. Lo demás se escribe con L('español', 'inglés').
+const EN = {
+  'Empezar partida': 'Start game', 'Instalar app': 'Install app', 'Pantalla completa': 'Full screen', 'Canciones': 'Songs', 'Añadir archivos CSV': 'Add CSV files',
+  'Pegar una lista a mano': 'Paste a list by hand', 'De quién es': 'Whose list is it', 'Una canción por línea: Artista - Título': 'One song per line: Artist - Title', 'Añadir lista': 'Add list',
+  'Cómo sacar tu Wrapped de Spotify': 'How to get your Wrapped from Spotify', 'En Spotify, abre tu lista «Tus canciones top» del año y copia todas las canciones a una lista nueva tuya.': 'In Spotify, open your “Your Top Songs” playlist for the year and copy every song to a new playlist of your own.',
+  'Entra en': 'Go to', ', conéctate y exporta esa lista. Baja un archivo CSV.': ', sign in and export that playlist. It downloads a CSV file.', 'Pásalo por WhatsApp a quien haga de anfitrión, que lo añade aquí con tu nombre.': 'Send it to whoever is hosting, who adds it here with your name.',
+  'Jugadores': 'Players', 'Cómo se responde': 'How to answer', 'Cada uno con su móvil': 'Everyone on their phone', 'Por equipos y con la voz': 'In teams, by voice',
+  'Escanead el código con la cámara del móvil y escribid vuestro nombre.': 'Scan the code with your phone camera and type your name.', 'Abrir un mando de prueba': 'Open a test controller', 'Preparando la sala…': 'Setting up the room…',
+  'Añadir equipo': 'Add team', 'Palabra clave': 'Keyword', 'Idioma en que escucha las respuestas': 'Language it listens to answers in', 'Castellano': 'Spanish', 'Catalán': 'Catalan', 'Inglés': 'English',
+  'Pruebas': 'Challenges', 'Canciones por partida': 'Songs per game', 'Volumen de la música (más bajo, mejor os oye)': 'Music volume (lower means it hears you better)', 'Voz del presentador': 'Host voice', 'Escuchar la voz': 'Hear the voice',
+  'Pasar solo a la siguiente canción': 'Move on to the next song automatically', 'Escuchar por el micro': 'Listen through the mic', 'Va mejor en Chrome. Sin micro se juega con los botones.': 'Works best in Chrome. Without a mic, play with the buttons.',
+  'Árbitro con Claude': 'Claude as referee', 'Claude interpreta lo que ha oído el micro y decide si la respuesta vale. Necesita una clave de la API de Claude, que se paga aparte. Se le envían la pregunta, la solución y lo que habéis dicho en texto, nunca el audio.': 'Claude works out what the mic heard and decides if the answer counts. It needs a Claude API key, which is paid for separately. It is sent the question, the solution and what you said as text, never the audio.',
+  'Clave de la API': 'API key', 'Modelo': 'Model', 'Claude Opus 5.6: razona mejor': 'Claude Opus 5.6: reasons better', 'Claude Haiku 5.5: más rápido y barato': 'Claude Haiku 5.5: faster and cheaper', 'Guardar clave': 'Save key', 'Probar': 'Test', 'Borrar clave': 'Delete key',
+  'Jugar': 'Play', 'Terminar': 'Quit', 'Responder': 'Answer', 'Darla por buena': 'Mark as right', 'Darla por mala': 'Mark as wrong', 'Nadie la sabe': 'Nobody knows', 'Siguiente': 'Next', 'Otra partida': 'Play again',
+  'Verlo como una app': 'View it as an app', 'Este navegador no deja hacerlo con el botón. Hazlo así:': 'This browser does not allow it from the button. Do this:', 'Entendido': 'Got it',
+  'Código para entrar con el móvil': 'Code to join with your phone', 'Secciones': 'Sections', 'O escribe la respuesta': 'Or type the answer', 'Idioma del juego': 'Game language', 'El presentador, un disco de vinilo colgado como una bola de Navidad': 'The host, a vinyl record hanging like a Christmas bauble'
+};
+// Se apuntan una vez los textos en español y, al cambiar, se escribe el que toca en el mismo sitio.
+const FIJOS = [];
+for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); w.nextNode();) { const n = w.currentNode, t = n.data.trim(); if (EN[t]) FIJOS.push([v => { n.data = v; }, n.data, n.data.replace(t, () => EN[t])]); }
+for (const e of document.body.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) { const t = e.getAttribute(a); if (EN[t]) FIJOS.push([v => e.setAttribute(a, v), t, EN[t]]); }
+function ponerIdioma() {
+  document.documentElement.lang = cfg.idioma;
+  for (const [pon, es, en] of FIJOS) pon(L(es, en));
+  textoFull(); document.querySelectorAll('[data-idioma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === cfg.idioma));
+}
+const EQUIPOS = [['Rojos', 'Reds'], ['Azules', 'Blues'], ['Verdes', 'Greens'], ['Lilas', 'Purples']];
+document.querySelectorAll('[data-idioma]').forEach(b => b.onclick = () => {
+  const de = cfg.idioma; if (b.dataset.idioma === de) return; cfg.idioma = b.dataset.idioma;
+  // Los equipos con nombre propio se quedan como están; la voz elegida era del otro idioma.
+  cfg.teams = cfg.teams.map(t => { const e = EQUIPOS.find(x => x[de === 'en' ? 1 : 0] === t); return e ? L(...e) : t; });
+  if (cfg.habla !== 'no') cfg.habla = ''; cfg.lang = L('es-ES', 'en-US');
+  $('msg').textContent = ''; ponerIdioma(); drawSetup(); if ($('code').textContent) pintarSala();
+  ahora = { t: 'espera' }; for (const p of gente.values()) enviar(p, { t: 'idioma', i: cfg.idioma }); difundir(ahora);
+});
 
 // En el plan gratuito, Netlify pone su cartel abajo a la derecha: el marcador y el menú le dejan sitio.
 new MutationObserver((_, o) => { if (document.getElementById('nl-badge-frame')) { document.body.classList.add('cartel'); o.disconnect(); } }).observe(document.body, { childList: true });
@@ -3185,7 +3269,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; $(
 addEventListener('appinstalled', () => { offer = null; $('install').hidden = true; });
 $('install').onclick = async () => { const o = offer; offer = null; $('install').hidden = true; await o?.prompt(); };
 if (/^http/.test(location.protocol)) navigator.serviceWorker?.register('sw.js').catch(() => {});
-tab('jugar'); drawSetup(); abrirSala();
+ponerIdioma(); tab('jugar'); drawSetup(); abrirSala();
 if (framed) $('msg').textContent = why();
 }
 

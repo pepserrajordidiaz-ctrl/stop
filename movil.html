@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Music Champs: tu mando</title>
+<html lang="es"><head><meta charset="utf-8"><title>Music Quiz: tu mando</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08110e"><meta name="robots" content="noindex"><link rel="icon" href="icono-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200..600&display=swap">
 <style>
@@ -17,14 +17,20 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
 /* Móviles bajitos: la pregunta más pequeña, para que las opciones quepan sin desplazar */
 @media(max-height:680px){#q{font-size:26px}}
 </style></head><body><main>
-<header><img src="icono-192.png" alt=""><span id="who">Music Champs</span><span id="ins" aria-live="polite"></span><span id="tot"></span></header>
+<header><img src="icono-192.png" alt=""><span id="who">Music Quiz</span><span id="ins" aria-live="polite"></span><span id="tot"></span></header>
 <section id="join"><h1>¿Quién eres?</h1><form id="fj"><label>Tu nombre<input id="name" maxlength="16" autocomplete="given-name" required></label><label id="lc" hidden>Código de la tele<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off"></label><button id="go">Entrar</button></form><p id="jm" role="status" style="margin-top:14px"></p></section>
 <section id="wait" hidden><p id="wp" class="pts" hidden></p><h1 id="wh"></h1><p id="wt" role="status"></p></section>
 <section id="ask" hidden><div id="time"><i></i></div><h1 id="q"></h1><form id="fa"><input id="a" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Tu respuesta" maxlength="120"><button id="send">Responder</button></form><div id="ops"></div><p id="fb" role="status"></p></section>
 </main><script>/*SALA*/</script><script src="peerjs.js"></script><script src="reserva.js"></script><script>
-{ const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k); } catch {} }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+{ let idioma = 'es'; const L = (es, en) => idioma === 'en' ? en : es; const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k); } catch {} }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const params = new URLSearchParams(location.search), prueba = window.SALA || params.has('prueba'), id = !prueba && get('quien') || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); if (!prueba) set('quien', id);
   let sala = (window.SALA || params.get('sala') || '').toUpperCase(), con = null, dentro = false, fuera = false, n = 0, fin = 0, seg = 30, listo = false, retry = 0, lost = 0, saluda = null;
+  let total = null; const puntos = t => { total = t; $('tot').textContent = t == null ? '' : t + L(' puntos', ' points'); };
+  // La tele decide el idioma: llega en el enlace del código y otra vez al entrar.
+  const FIJOS = [...document.querySelectorAll('main h1,main label,main button')].flatMap(e => [...e.childNodes]).filter(n => n.nodeType === 3 && n.data.trim()).map(n => [n, n.data]);
+  const EN = { '¿Quién eres?': 'Who are you?', 'Tu nombre': 'Your name', 'Código de la tele': 'Code on the TV', 'Entrar': 'Join', 'Responder': 'Answer' };
+  const ponerIdioma = i => { idioma = i === 'en' ? 'en' : 'es'; document.documentElement.lang = idioma; document.title = L('Music Quiz: tu mando', 'Music Quiz: your controller'); for (const [n, es] of FIJOS) n.data = L(es, EN[es.trim()] || es); $('a').setAttribute('aria-label', L('Tu respuesta', 'Your answer')); puntos(total); };
+  ponerIdioma(window.IDIOMA || params.get('i'));
   $('lc').hidden = !!sala; $('name').value = !prueba && get('nombre') || '';
   const ver = s => { for (const x of ['join', 'wait', 'ask']) $(x).hidden = x !== s; }, espera = (h, t = '', p = '') => { ver('wait'); $('wh').textContent = h; $('wt').textContent = t; $('wp').textContent = p; $('wp').hidden = !p; };
   // Si el móvil se bloquea o cambia de red, vuelve a entrar solo y conserva sus puntos.
@@ -35,17 +41,17 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
   function conectar() {
     clearTimeout(retry); if (fuera) return; for (const f of limpia) try { f(); } catch {} limpia = []; con = null; visto = 0;
     const yo = ++turno, mio = () => yo === turno && !fuera; let gana = null, vivas = 0, aviso = '';
-    const otra = msg => { if (!mio()) return; turno++; lost++; if (dentro) espera('Se ha cortado', 'Reconectando…'); else if (msg && lost > 1) $('jm').textContent = msg; $('go').disabled = false; clearTimeout(retry); retry = setTimeout(conectar, lost < 3 ? 200 : Math.min(800 * lost, 5000)); };
+    const otra = msg => { if (!mio()) return; turno++; lost++; if (dentro) espera(L('Se ha cortado', 'Connection lost'), L('Reconectando…', 'Reconnecting…')); else if (msg && lost > 1) $('jm').textContent = msg; $('go').disabled = false; clearTimeout(retry); retry = setTimeout(conectar, lost < 3 ? 200 : Math.min(800 * lost, 5000)); };
     const hola = () => { try { con?.send({ t: 'hola', id, name: $('name').value.trim() }); } catch {} }; saluda = hola;
     const via = f => {
       vivas++; let muerta = false; const v = { cerrar() {}, abierta: c => { if (!mio() || gana) return; v.con = c; c.send({ t: 'ping' }); },
-        cae: msg => { if (muerta) return; muerta = true; vivas--; aviso = msg || aviso; if (gana === v || (!gana && !vivas && !espera2)) otra(aviso || 'No hay conexión. Sigo intentándolo.'); },
+        cae: msg => { if (muerta) return; muerta = true; vivas--; aviso = msg || aviso; if (gana === v || (!gana && !vivas && !espera2)) otra(aviso || L('No hay conexión. Sigo intentándolo.', 'No connection. Still trying.')); },
         dato: m => {
           if (!mio() || !m) return;
           if (!gana) { if (m.t === '_hola' && !v.directo) return v.con?.send({ t: 'ping' }); if (m.t !== 'pong' && m.t !== '_hola') return; gana = v; con = v.con; clearTimeout(espera2); for (const o of vs) if (o !== v) o.cerrar(); return hola(); }
           if (gana !== v || m.t === 'pong') { if (gana === v) v.late = Date.now(); return; }
           if (m.t === '_hola') return hola();
-          if (m.t === '_sin') { if (dentro) { listo = false; $('send').disabled = $('a').disabled = false; $('fb').textContent = 'La tele se está reconectando. Envíalo otra vez.'; } return; }
+          if (m.t === '_sin') { if (dentro) { listo = false; $('send').disabled = $('a').disabled = false; $('fb').textContent = L('La tele se está reconectando. Envíalo otra vez.', 'The TV is reconnecting. Send it again.'); } return; }
           visto = Date.now(); clearTimeout(guard); if (m.t === 'dentro') lost = 0; llega(m);
         } };
       vs.push(v); limpia.push(() => v.cerrar()); try { f(v); } catch { v.cae(); }
@@ -54,10 +60,10 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
       const w = new WebSocket(`${RELE}/api/sala?sala=${encodeURIComponent(sala)}`); v.directo = true; v.cerrar = () => w.close();
       w.onopen = () => { v.con = { get open() { return w.readyState === 1; }, send: m => w.send(JSON.stringify(m)) }; };
       w.onmessage = e => { try { v.dato(JSON.parse(e.data)); } catch {} };
-      w.onclose = e => v.cae(e.code === 4004 ? 'No encuentro esa sala. ¿Está el juego abierto en la tele?' : '');
+      w.onclose = e => v.cae(e.code === 4004 ? L('No encuentro esa sala. ¿Está el juego abierto en la tele?', 'I cannot find that room. Is the game open on the TV?') : '');
     };
     let espera2 = window.SALA || window.SIN_NUBE ? 0 : setTimeout(() => { espera2 = 0; if (mio() && !gana) via(servidor); }, 3000);
-    const guard = setTimeout(() => { if (mio() && !visto) otra('No conecto con la tele. Sigo intentándolo; si no entra, prueba con los datos del móvil.'); }, 11000);
+    const guard = setTimeout(() => { if (mio() && !visto) otra(L('No conecto con la tele. Sigo intentándolo; si no entra, prueba con los datos del móvil.', 'Cannot reach the TV. Still trying; if it does not work, try mobile data.')); }, 11000);
     limpia.push(() => { clearTimeout(espera2); clearTimeout(guard); });
     via(v => {
       const p = new Peer(window.PEER_OPTS || {}); let late = 0; v.cerrar = () => { clearInterval(late); p.destroy(); };
@@ -65,7 +71,7 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
         // Si el móvil sale del wifi, la conexión directa tarda mucho en darse cuenta: se comprueba cada pocos segundos.
         c.on('open', () => { v.late = Date.now(); v.abierta(c); late = setInterval(() => { if (gana !== v || document.hidden) return void (v.late = Date.now()); if (Date.now() - v.late > 9000) return v.cae(); try { c.send({ t: 'ping' }); } catch {} }, 3000); });
         c.on('data', v.dato); c.on('close', () => v.cae()); });
-      p.on('error', e => v.cae(e.type === 'peer-unavailable' ? 'No encuentro esa sala. ¿Está el juego abierto en la tele?' : ''));
+      p.on('error', e => v.cae(e.type === 'peer-unavailable' ? L('No encuentro esa sala. ¿Está el juego abierto en la tele?', 'I cannot find that room. Is the game open on the TV?') : ''));
     });
     if (!window.SALA && window.Reserva && !window.SIN_RESERVA) for (const url of Reserva.URLS) via(v => { const c = Reserva.movil(url, sala, { listo: () => v.abierta(c), llega: v.dato, cierra: () => v.cae() }); v.cerrar = () => c.close(); });
   }
@@ -74,28 +80,29 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
   const fuego = n => `<svg viewBox="0 0 26 32"><path d="M13 1c1 6 9 9 10 18 .6 7-4 12-10 12S2.400 26 3 19c.4-4 3-6 4-9 2 1 2.600 3 2.600 5C12 11 13 6 13 1" fill="#ff5a2b"/><path d="M13 12c1 4 6 6 6 11 0 4-3 7-6 7s-6-3-6-7c0-3 2-4 3-6 1 1 1.500 2 1.500 3 1-2 1.500-5 1.500-8" fill="#ffc53d"/><text x="13" y="27" text-anchor="middle" font-size="${n > 9 ? 11 : 13}" font-weight="700" fill="#3a1200">${n}</text></svg>`;
   function llega(m) {
     if ('racha' in m) $('ins').innerHTML = (m.corona ? CORONA : '') + (m.caca ? CACA : '') + (m.racha ? fuego(m.racha) : '');
-    if (m.t === 'dentro') { dentro = true; $('who').textContent = m.name; document.documentElement.style.setProperty('--c', m.color); navigator.wakeLock?.request('screen').catch(() => {}); }
-    else if (m.t === 'llena') { fuera = true; ver('join'); $('jm').textContent = 'La sala está llena.'; }
-    else if (m.t === 'fuera') { fuera = true; dentro = false; ver('join'); $('jm').textContent = 'Has salido de la partida. Puedes volver a entrar.'; $('go').disabled = false; }
-    else if (m.t === 'espera') espera('¡Estás dentro!', m.msg || 'Mira la tele. Las preguntas saldrán aquí.');
-    else if (m.t === 'lee') espera(m.q, 'Prepárate…');
+    if (m.t === 'idioma') ponerIdioma(m.i);
+    else if (m.t === 'dentro') { dentro = true; ponerIdioma(m.i); $('who').textContent = m.name; document.documentElement.style.setProperty('--c', m.color); navigator.wakeLock?.request('screen').catch(() => {}); }
+    else if (m.t === 'llena') { fuera = true; ver('join'); $('jm').textContent = L('La sala está llena.', 'The room is full.'); }
+    else if (m.t === 'fuera') { fuera = true; dentro = false; ver('join'); $('jm').textContent = L('Has salido de la partida. Puedes volver a entrar.', 'You have left the game. You can join again.'); $('go').disabled = false; }
+    else if (m.t === 'espera') espera(L('¡Estás dentro!', 'You are in!'), m.msg || L('Mira la tele. Las preguntas saldrán aquí.', 'Look at the TV. Questions will show up here.'));
+    else if (m.t === 'lee') espera(m.q, L('Prepárate…', 'Get ready…'));
     else if (m.t === 'q') pregunta(m);
-    else if (m.t === 'mira') $('fb').textContent = 'El árbitro la está mirando…';
-    else if (m.t === 'otra') { listo = false; $('send').disabled = $('a').disabled = false; $('fb').textContent = m.msg || `No es eso. Te ${m.quedan === 1 ? 'queda 1 intento' : `quedan ${m.quedan} intentos`}.`; $('a').select(); $('a').focus(); navigator.vibrate?.(60); }
-    else if (m.t === 'v') { $('a').blur(); if (m.ano) return espera(`Has dicho ${m.ano}`, 'Veremos quién se acerca más.'); espera(m.ok ? '¡Correcto!' : 'No era eso', 'Espera a los demás.', m.ok ? '+' + m.pts : ''); navigator.vibrate?.(m.ok ? [40, 40, 90] : 160); }
-    else if (m.t === 'r') { $('a').blur(); $('tot').textContent = m.total + ' puntos'; espera(m.exacto ? '¡Exacto!' : m.ano && m.ok ? '¡Te has acercado!' : m.ok ? '¡Bien!' : 'Esta vez no', `${m.ano ? `Has dicho ${m.ano}. ` : ''}Era ${m.sol}. Vas en la posición ${m.pos} de ${m.de}.${m.nota ? ' ' + m.nota : ''}${m.racha ? ` ¡${m.racha} seguidas!` : ''}`, m.ok ? '+' + m.pts : ''); }
-    else if (m.t === 'fin') { $('tot').textContent = m.total + ' puntos'; espera(m.pos === 1 && m.total ? '¡Has ganado!' : `Has quedado en la posición ${m.pos}`, `${m.total} puntos entre ${m.de} ${m.de === 1 ? 'jugador' : 'jugadores'}.`, m.pos + 'º'); }
+    else if (m.t === 'mira') $('fb').textContent = L('El árbitro la está mirando…', 'The referee is checking it…');
+    else if (m.t === 'otra') { listo = false; $('send').disabled = $('a').disabled = false; $('fb').textContent = m.msg || L(`No es eso. Te ${m.quedan === 1 ? 'queda 1 intento' : `quedan ${m.quedan} intentos`}.`, `Not that. ${m.quedan} ${m.quedan === 1 ? 'try' : 'tries'} left.`); $('a').select(); $('a').focus(); navigator.vibrate?.(60); }
+    else if (m.t === 'v') { $('a').blur(); if (m.ano) return espera(L(`Has dicho ${m.ano}`, `You said ${m.ano}`), L('Veremos quién se acerca más.', 'Let’s see who gets closest.')); espera(m.ok ? L('¡Correcto!', 'Correct!') : L('No era eso', 'That was not it'), L('Espera a los demás.', 'Wait for the others.'), m.ok ? '+' + m.pts : ''); navigator.vibrate?.(m.ok ? [40, 40, 90] : 160); }
+    else if (m.t === 'r') { $('a').blur(); puntos(m.total); espera(m.exacto ? L('¡Exacto!', 'Exactly!') : m.ano && m.ok ? L('¡Te has acercado!', 'You got close!') : m.ok ? L('¡Bien!', 'Nice!') : L('Esta vez no', 'Not this time'), `${m.ano ? L(`Has dicho ${m.ano}. `, `You said ${m.ano}. `) : ''}${L(`Era ${m.sol}. Vas en la posición ${m.pos} de ${m.de}.`, `It was ${m.sol}. You are number ${m.pos} of ${m.de}.`)}${m.nota ? ' ' + m.nota : ''}${m.racha ? L(` ¡${m.racha} seguidas!`, ` ${m.racha} in a row!`) : ''}`, m.ok ? '+' + m.pts : ''); }
+    else if (m.t === 'fin') { puntos(m.total); espera(m.pos === 1 && m.total ? L('¡Has ganado!', 'You won!') : L(`Has quedado en la posición ${m.pos}`, `You finished number ${m.pos}`), L(`${m.total} puntos entre ${m.de} ${m.de === 1 ? 'jugador' : 'jugadores'}.`, `${m.total} points, ${m.de} ${m.de === 1 ? 'player' : 'players'}.`), L(m.pos + 'º', '#' + m.pos)); }
   }
   function pregunta(m) {
-    if (m.hecho && m.ano) return espera(`Has dicho ${m.ano}`, 'Veremos quién se acerca más.');
-    if (m.hecho) return espera(m.pts ? '¡Correcto!' : 'No era eso', 'Espera a los demás.', m.pts ? '+' + m.pts : '');
+    if (m.hecho && m.ano) return espera(L(`Has dicho ${m.ano}`, `You said ${m.ano}`), L('Veremos quién se acerca más.', 'Let’s see who gets closest.'));
+    if (m.hecho) return espera(m.pts ? L('¡Correcto!', 'Correct!') : L('No era eso', 'That was not it'), L('Espera a los demás.', 'Wait for the others.'), m.pts ? '+' + m.pts : '');
     const previo = m.n === n && !$('ask').hidden && !listo ? $('a').value : ''; ver('ask'); n = m.n; seg = m.segundos; fin = performance.now() + m.quedan * 1000; listo = false; $('q').textContent = m.q; $('fb').textContent = '';
     $('fa').hidden = !!m.opciones; $('ops').replaceChildren(...(m.opciones || []).map(o => { const b = document.createElement('button'); b.textContent = o; b.onclick = () => { if (listo) return; b.className = 'me'; for (const x of $('ops').children) x.disabled = true; manda(o); }; return b; }));
-    $('a').value = previo; $('a').disabled = $('send').disabled = false; $('a').inputMode = m.kind === 'ano' ? 'numeric' : 'text'; $('a').placeholder = { titulo: 'Título', artista: 'Artista', ano: 'Año' }[m.kind] || ''; if (!m.opciones) $('a').focus(); tic();
+    $('a').value = previo; $('a').disabled = $('send').disabled = false; $('a').inputMode = m.kind === 'ano' ? 'numeric' : 'text'; $('a').placeholder = L({ titulo: 'Título', artista: 'Artista', ano: 'Año' }, { titulo: 'Title', artista: 'Artist', ano: 'Year' })[m.kind] || ''; if (!m.opciones) $('a').focus(); tic();
   }
-  function tic() { if ($('ask').hidden) return; const q = Math.max(0, (fin - performance.now()) / 1000); $('time').firstChild.style.transform = `scaleX(${q / seg})`; if (!q) { $('send').disabled = $('a').disabled = true; if (!listo) $('fb').textContent = '¡Tiempo!'; return; } requestAnimationFrame(tic); }
-  function manda(text) { if (listo || !con?.open) return void ($('fb').textContent = 'Sin conexión, reconectando…'); listo = true; $('send').disabled = true; $('fb').textContent = 'Enviado'; con.send({ t: 'a', n, text }); }
+  function tic() { if ($('ask').hidden) return; const q = Math.max(0, (fin - performance.now()) / 1000); $('time').firstChild.style.transform = `scaleX(${q / seg})`; if (!q) { $('send').disabled = $('a').disabled = true; if (!listo) $('fb').textContent = L('¡Tiempo!', 'Time!'); return; } requestAnimationFrame(tic); }
+  function manda(text) { if (listo || !con?.open) return void ($('fb').textContent = L('Sin conexión, reconectando…', 'No connection, reconnecting…')); listo = true; $('send').disabled = true; $('fb').textContent = L('Enviado', 'Sent'); con.send({ t: 'a', n, text }); }
   $('fa').onsubmit = e => { e.preventDefault(); const v = $('a').value.trim(); if (v) manda(v); };
-  $('fj').onsubmit = e => { e.preventDefault(); const nm = $('name').value.trim(); if (!sala) sala = $('code').value.trim().toUpperCase(); if (!nm || !sala) return; if (!prueba) set('nombre', nm); fuera = false; $('go').disabled = true; $('jm').textContent = 'Entrando…'; conectar(); };
+  $('fj').onsubmit = e => { e.preventDefault(); const nm = $('name').value.trim(); if (!sala) sala = $('code').value.trim().toUpperCase(); if (!nm || !sala) return; if (!prueba) set('nombre', nm); fuera = false; $('go').disabled = true; $('jm').textContent = L('Entrando…', 'Joining…'); conectar(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && dentro && !fuera) { navigator.wakeLock?.request('screen').catch(() => {}); if (!con?.open) return conectar(); const t0 = Date.now(), k = turno; saluda?.(); setTimeout(() => { if (k === turno && visto < t0) conectar(); }, 3000); } }); }
 </script></body></html>
