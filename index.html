@@ -1776,8 +1776,8 @@ $('ktest').onclick = async () => {
   $('ktest').disabled = false;
 };
 // ---------- Modo móviles: cada jugador responde desde su teléfono ----------
-// Los móviles hablan con la tele por un servidor (/api/sala), que funciona en cualquier red. La web está en GitHub, que solo guarda archivos: el servidor sigue en Netlify.
-// Si no está disponible: por un servicio público de mensajes, cifrado (reserva.js), o directamente (WebRTC; PeerJS solo los presenta entre sí).
+// Cada móvil habla con la tele por lo primero que responda: directamente (WebRTC; PeerJS solo los presenta entre sí) o por un servicio público de mensajes, cifrado (reserva.js).
+// El servidor de Netlify (/api/sala) es solo el último recurso; el juego funciona sin él.
 // Abierto como archivo en el ordenador también vale: los móviles entran por la web publicada, que pone el mando y el servidor.
 const WEB = 'https://pepserrajordidiaz-ctrl.github.io/stop/', SERVIDOR = 'https://stop-musical-nadal.netlify.app/';
 const BASE = /^http/.test(location.protocol) ? location.href.split(/[?#]/)[0] : WEB, RELE = new URL(BASE).hostname.endsWith('.github.io') ? SERVIDOR : BASE;
@@ -1867,6 +1867,7 @@ $('people').onclick = e => { const id = e.target.dataset.kick, p = gente.get(id)
 
 function recibir(con, m) {
   if (!m || typeof m !== 'object') return;
+  if (m.t === 'ping') return void con.send({ t: 'pong' }); // El móvil prueba varias vías y se queda con la primera que responde.
   if (m.t === 'hola') {
     const id = String(m.id || '').slice(0, 40), base = String(m.name || '').trim().slice(0, 16); if (!id || !base) return;
     let p = gente.get(id);
