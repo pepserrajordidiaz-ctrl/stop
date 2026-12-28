@@ -13,13 +13,27 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
 #ins{display:flex;gap:6px;align-items:center;flex:none}#ins svg{display:block;height:28px}.emo{font:400 26px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}#ops button{background:#101c18;color:#f6efe2;border:1px solid #4a5d54;border-radius:18px}#ops button.me{border-color:var(--c);color:var(--c)}
 #time{height:8px;border-radius:9px;background:#26362f;overflow:hidden;margin:0 0 20px}#time i{display:block;height:100%;background:var(--c);transform-origin:left}
 #fb{min-height:1.5em;margin-top:14px;color:var(--c)}.pts{font-weight:200;font-size:76px;line-height:1;color:var(--c);margin:0 0 14px}
-@keyframes in{from{opacity:0;transform:translateY(14px)}}section{animation:in .3s both}@media(prefers-reduced-motion:reduce){section{animation:none}}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}section{animation:in .3s both}
 /* Móviles bajitos: la pregunta más pequeña, para que las opciones quepan sin desplazar */
 @media(max-height:680px){#q{font-size:26px}}
+/* Acabado: los mismos materiales que la tele */
+body{background:radial-gradient(130vw 70vh at 50% -18vh,#16291f,#0b1612 55%,#0b161200),#08110e;min-height:100dvh}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--c);opacity:.1;-webkit-mask:radial-gradient(90vw 46vh at 50% 104%,#000,#0000);mask:radial-gradient(90vw 46vh at 50% 104%,#000,#0000);transition:background-color .5s,opacity .5s}
+[data-estado=ok]::before{background:#4fd18b!important;opacity:.32!important}[data-estado=ko]::before{background:#ff5a4d!important;opacity:.24!important}
+header{position:relative;z-index:2;padding:8px 16px 8px 8px;border:1px solid #24352d;border-radius:22px;background:linear-gradient(#14231d,#0c1713);box-shadow:inset 0 1px #ffffff12,0 14px 30px -20px #000}header img{width:40px;border-radius:14px}#tot{font-variant-numeric:tabular-nums;color:#f6efe2;font-weight:500}
+input{border-color:#2c4037;border-radius:20px;background:#0b1512;box-shadow:inset 0 2px 8px #0007;transition:border-color .25s,box-shadow .25s}input:focus{box-shadow:inset 0 2px 8px #0007,0 0 0 4px color-mix(in srgb,var(--c) 18%,#0000)}
+button{background:linear-gradient(#fffaf0,#ecdfc8);color:#141008;box-shadow:inset 0 1px #fff,inset 0 -2px 5px #b98a4a55,0 14px 30px -16px #ffd9a08c;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .25s,border-color .2s}button:active:not(:disabled){transform:scale(.97)}
+#ops button{min-height:84px;border-color:#2c4037;border-radius:24px;background:linear-gradient(#16251f,#0d1814);box-shadow:inset 0 1px #ffffff12,0 14px 30px -20px #000;font-size:24px}#ops button.me{opacity:1;box-shadow:inset 0 1px #ffffff12,0 0 0 4px color-mix(in srgb,var(--c) 22%,#0000)}
+#time{height:10px;background:#0a1411;box-shadow:inset 0 1px 3px #000a,0 0 0 1px #24352d}#time i{border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c))}#time.prisa i{animation:prisa .5s infinite alternate}@keyframes prisa{to{filter:brightness(1.6)}}
+h1{letter-spacing:-.03em}.pts{font-size:92px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;animation:sale .6s cubic-bezier(.2,1.5,.4,1) both}@keyframes sale{from{opacity:0;transform:scale(.6)}}
+#join,#wait{align-self:center;padding:0 0 4vh;text-align:center}#join form{text-align:left}#wt{text-wrap:balance}
+.host{width:min(46vw,26vh);margin:0 auto 26px}.host svg{display:block;width:100%;overflow:visible;animation:mece 5s ease-in-out infinite alternate;transform-origin:50% -60%}@keyframes mece{from{transform:rotate(-2.200deg)}to{transform:rotate(2.200deg)}}.host .disc{animation:gira 14s linear infinite;transform-origin:150px 190px}@keyframes gira{to{transform:rotate(360deg)}}.ondas,.cerrados,.reloj{opacity:0}.eye{animation:parpa 4.600s infinite;transform-origin:150px 181px}@keyframes parpa{0%,95%,100%{transform:none}97.500%{transform:scaleY(.08)}}.host .halo{opacity:.7}
+.cejas,.mouth{transition:transform .4s;transform-origin:150px 165px}.mouth{transform-origin:150px 212px}[data-estado=ko] .mouth{transform:scale(.62,-.5)}[data-estado=ko] .cejas{transform:translateY(5px)}[data-estado=ok] .abiertos{opacity:0}[data-estado=ok] .cerrados{opacity:1}
+@media(max-height:620px){.host{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <header><img src="icono-192.png" alt=""><span id="who">Music Quiz</span><span id="ins" aria-live="polite"></span><span id="tot"></span></header>
-<section id="join"><h1>¿Quién eres?</h1><form id="fj"><label>Tu nombre<input id="name" maxlength="16" autocomplete="given-name" required></label><label id="lc" hidden>Código de la tele<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off"></label><button id="go">Entrar</button></form><p id="jm" role="status" style="margin-top:14px"></p></section>
-<section id="wait" hidden><p id="wp" class="pts" hidden></p><h1 id="wh"></h1><p id="wt" role="status"></p></section>
+<section id="join"><div class="host"></div><h1>¿Quién eres?</h1><form id="fj"><label>Tu nombre<input id="name" maxlength="16" autocomplete="given-name" required></label><label id="lc" hidden>Código de la tele<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off"></label><button id="go">Entrar</button></form><p id="jm" role="status" style="margin-top:14px"></p></section>
+<section id="wait" hidden><div class="host"></div><p id="wp" class="pts" hidden></p><h1 id="wh"></h1><p id="wt" role="status"></p></section>
 <section id="ask" hidden><div id="time"><i></i></div><h1 id="q"></h1><form id="fa"><input id="a" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Tu respuesta" maxlength="120"><button id="send">Responder</button></form><div id="ops"></div><p id="fb" role="status"></p></section>
 </main><script>/*SALA*/</script><script src="peerjs.js"></script><script src="reserva.js"></script><script>
 { let idioma = 'es'; const L = (es, en) => idioma === 'en' ? en : es; const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k); } catch {} }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -32,7 +46,7 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
   const ponerIdioma = i => { idioma = i === 'en' ? 'en' : 'es'; document.documentElement.lang = idioma; document.title = L('Music Quiz: tu mando', 'Music Quiz: your controller'); for (const [n, es] of FIJOS) n.data = L(es, EN[es.trim()] || es); $('a').setAttribute('aria-label', L('Tu respuesta', 'Your answer')); puntos(total); };
   ponerIdioma(window.IDIOMA || params.get('i'));
   $('lc').hidden = !!sala; $('name').value = !prueba && get('nombre') || '';
-  const ver = s => { for (const x of ['join', 'wait', 'ask']) $(x).hidden = x !== s; }, espera = (h, t = '', p = '') => { ver('wait'); $('wh').textContent = h; $('wt').textContent = t; $('wp').textContent = p; $('wp').hidden = !p; };
+  const ver = s => { for (const x of ['join', 'wait', 'ask']) $(x).hidden = x !== s; }, espera = (h, t = '', p = '', estado = '') => { document.body.dataset.estado = estado; ver('wait'); $('wh').textContent = h; $('wt').textContent = t; $('wp').textContent = p; $('wp').hidden = !p; };
   // Si el móvil se bloquea o cambia de red, vuelve a entrar solo y conserva sus puntos.
   // Prueba a la vez la conexión directa con la tele y los servicios públicos de reserva (cifrados), y se queda con lo primero que responda.
   // El servidor de Netlify es solo el último recurso: entra si en unos segundos no ha respondido nadie.
@@ -75,6 +89,39 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
     });
     if (!window.SALA && window.Reserva && !window.SIN_RESERVA) for (const url of Reserva.URLS) via(v => { const c = Reserva.movil(url, sala, { listo: () => v.abierta(c), llega: v.dato, cierra: () => v.cae() }); v.cerrar = () => c.close(); });
   }
+  /*DISCO*/ // ---------- El presentador ----------
+// Un vinilo colgado como un adorno. La luz se queda quieta y son los surcos y las letras los que giran, como en un disco de verdad.
+function dibujaDisco(n) {
+  const C = 150, Y = 190, P = (r, g) => { const a = (g - 90) * Math.PI / 180; return `${(C + r * Math.cos(a)).toFixed(1)} ${(Y + r * Math.sin(a)).toFixed(1)}`; };
+  // Un reflejo es un abanico de cuñas superpuestas, cada vez más estrechas.
+  const cuna = (g, a, r1, r2) => `M${P(r1, g - a)}A${r1} ${r1} 0 0 1 ${P(r1, g + a)}L${P(r2, g + a)}A${r2} ${r2} 0 0 0 ${P(r2, g - a)}Z`;
+  const reflejo = (g, ancho, color, op) => Array.from({ length: 14 }, (_, i) => `<path d="${cuna(g, ancho * (1 - i / 14), 131, 80)}" fill="${color}" opacity="${op}"/>`).join('');
+  const surcos = Array.from({ length: 23 }, (_, i) => { const r = 82 + i * 2.15, hueco = i % 7 === 6; return hueco ? `<circle r="${r}" stroke="#000" stroke-width="2.200" opacity=".7"/>` : `<circle r="${r}" stroke="#b9cfc4" stroke-width=".55" opacity="${(.1 + (i * 5 % 7) * .022).toFixed(3)}" stroke-dasharray="${60 + i * 37 % 90} ${8 + i * 11 % 30} ${120 + i * 23 % 70} ${5 + i * 7 % 18}" transform="rotate(${i * 67 % 360})"/>`; }).join('');
+  return `<svg viewBox="0 0 300 340" role="img" aria-label="El presentador, un disco de vinilo colgado como una bola de Navidad"><defs>
+<radialGradient id="h${n}"><stop offset=".62" stop-color="#ffd9a0" stop-opacity=".34"/><stop offset=".8" stop-color="#ffd9a0" stop-opacity=".09"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+<radialGradient id="v${n}" cx=".36" cy=".28" r=".85"><stop stop-color="#1b2521"/><stop offset=".55" stop-color="#090e0c"/><stop offset="1" stop-color="#020403"/></radialGradient>
+<radialGradient id="l${n}" cx=".35" cy=".26" r=".9"><stop stop-color="#ff8a72"/><stop offset=".42" stop-color="#ea4437"/><stop offset="1" stop-color="#8e1518"/></radialGradient>
+<linearGradient id="k${n}"><stop stop-color="#8d6230"/><stop offset=".22" stop-color="#ffeecb"/><stop offset=".45" stop-color="#cf9f5c"/><stop offset=".7" stop-color="#f6d9a2"/><stop offset="1" stop-color="#7a5226"/></linearGradient>
+<linearGradient id="o${n}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffeecb"/><stop offset=".5" stop-color="#b98a4a"/><stop offset="1" stop-color="#ffe0a8"/></linearGradient>
+<linearGradient id="b${n}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9c4"/><stop offset=".4" stop-color="#ffe9c4" stop-opacity=".1"/><stop offset=".7" stop-color="#4fd18b" stop-opacity=".05"/><stop offset="1" stop-color="#8fe0b8" stop-opacity=".7"/></linearGradient>
+<path id="t${n}" d="M150 114.500a75.500 75.500 0 1 1-.1 0"/><clipPath id="c${n}"><path d="M125 204q25 8 50 0q-3 27-25 27t-25-27"/></clipPath></defs>
+<circle class="halo" cx="150" cy="190" r="200" fill="url(#h${n})"/><g class="ondas" fill="none" stroke="#ffd9a0"><circle cx="150" cy="190" r="136"/><circle cx="150" cy="190" r="136"/></g>
+<circle class="reloj" cx="150" cy="190" r="141" pathLength="100" fill="none" stroke-width="3" stroke-linecap="round" transform="rotate(-90 150 190)"/><path d="M150-600V20" stroke="#6f5128" stroke-width="2.400"/><path d="M150-600V20" stroke="#f0cf96" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="150" cy="30" r="10" fill="none" stroke="url(#o${n})" stroke-width="3.500"/>
+<path d="M130 45q0-5 5-5h30q5 0 5 5l3 15q-23 5-46 0z" fill="url(#k${n})"/><path d="M137 42l-2 19M144 41l-1 21M150 41v21M156 41l1 21M163 42l2 19" stroke="#5e3f1b" stroke-width="1" opacity=".5"/>
+<circle cx="150" cy="190" r="134" fill="url(#v${n})"/>${reflejo(-42, 34, '#ffe3b8', .03)}${reflejo(138, 32, '#a9e6cb', .021)}${reflejo(62, 13, '#fff', .008)}${reflejo(242, 13, '#fff', .008)}
+<g class="disc"><g fill="none" transform="translate(150 190)">${surcos}</g><text font-family="Outfit,system-ui,sans-serif" font-size="7.600" font-weight="500" letter-spacing="1.700" fill="#e2bd80" opacity=".85"><textPath href="#t${n}" textLength="466">MUSIC QUIZ ✦ 33⅓ RPM ✦ MUSIC QUIZ ✦ STEREO ✦ </textPath></text></g>
+<circle cx="150" cy="190" r="133.200" fill="none" stroke="url(#b${n})" stroke-width="1.800"/>
+<circle cx="150" cy="190" r="68" fill="url(#l${n})"/><circle cx="150" cy="190" r="68" fill="none" stroke="url(#o${n})" stroke-width="2.600"/><circle cx="150" cy="190" r="63.500" fill="none" stroke="#ffd9a0" stroke-width=".7" opacity=".45"/><path d="M96 168a58 58 0 0 1 62-36a70 70 0 0 0-62 36" fill="#fff" opacity=".2"/>
+<g class="cara"><g fill="#ffb39c" opacity=".38"><ellipse cx="111" cy="202" rx="9" ry="6"/><ellipse cx="189" cy="202" rx="9" ry="6"/></g>
+<g class="cejas" fill="none" stroke="#3b0a0b" stroke-width="3.400" stroke-linecap="round"><path d="M117 163q9-7 18-3"/><path d="M165 160q9-4 18 3"/></g>
+<g class="abiertos"><g class="eye"><g fill="#1a0606"><ellipse cx="127" cy="181" rx="7.800" ry="9.600"/><ellipse cx="173" cy="181" rx="7.800" ry="9.600"/></g><g class="brillo" fill="#fff"><circle cx="124.500" cy="177" r="2.900"/><circle cx="170.500" cy="177" r="2.900"/><circle cx="130" cy="185" r="1.300" opacity=".7"/><circle cx="176" cy="185" r="1.300" opacity=".7"/></g></g></g>
+<g class="cerrados" fill="none" stroke="#1a0606" stroke-width="4" stroke-linecap="round"><path d="M118 184q9-11 18 0"/><path d="M164 184q9-11 18 0"/></g>
+<circle cx="150" cy="193" r="3.200" fill="url(#o${n})"/>
+<g class="mouth"><path d="M125 204q25 8 50 0q-3 27-25 27t-25-27" fill="#1a0606"/><g clip-path="url(#c${n})"><ellipse cx="150" cy="232" rx="15" ry="10" fill="#ff7d6b"/><path d="M128 203q22 8 44 0v5q-22 7-44 0z" fill="#fff6e6"/></g></g></g>
+<g class="lazo"><path d="M146 268q-22-17-33-12q-4 13 1 26q12 3 32-9z" fill="#17352a" stroke="url(#o${n})" stroke-width="1.500"/><path d="M154 268q22-17 33-12q4 13-1 26q-12 3-32-9z" fill="#17352a" stroke="url(#o${n})" stroke-width="1.500"/><path d="M121 262q10 3 20 7M121 276q10-1 20-5M179 262q-10 3-20 7M179 276q-10-1-20-5" stroke="#4fd18b" stroke-width="1" fill="none" opacity=".35"/><rect x="143.500" y="262" width="13" height="14" rx="4" fill="url(#o${n})"/></g></svg>`;
+}
+  /*FIN*/ document.querySelectorAll('.host').forEach((h, n) => h.innerHTML = dibujaDisco(n));
   /*DIBUJOS*/ const CORONA = '<span class="emo">👑</span>';
   const CACA = '<span class="emo">💩</span>';
   const fuego = n => `<svg viewBox="0 0 26 32"><path d="M13 1c1 6 9 9 10 18 .6 7-4 12-10 12S2.400 26 3 19c.4-4 3-6 4-9 2 1 2.600 3 2.600 5C12 11 13 6 13 1" fill="#ff5a2b"/><path d="M13 12c1 4 6 6 6 11 0 4-3 7-6 7s-6-3-6-7c0-3 2-4 3-6 1 1 1.500 2 1.500 3 1-2 1.500-5 1.500-8" fill="#ffc53d"/><text x="13" y="27" text-anchor="middle" font-size="${n > 9 ? 11 : 13}" font-weight="700" fill="#3a1200">${n}</text></svg>`;
@@ -89,18 +136,18 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
     else if (m.t === 'q') pregunta(m);
     else if (m.t === 'mira') $('fb').textContent = L('El árbitro la está mirando…', 'The referee is checking it…');
     else if (m.t === 'otra') { listo = false; $('send').disabled = $('a').disabled = false; $('fb').textContent = m.msg || L(`No es eso. Te ${m.quedan === 1 ? 'queda 1 intento' : `quedan ${m.quedan} intentos`}.`, `Not that. ${m.quedan} ${m.quedan === 1 ? 'try' : 'tries'} left.`); $('a').select(); $('a').focus(); navigator.vibrate?.(60); }
-    else if (m.t === 'v') { $('a').blur(); if (m.ano) return espera(L(`Has dicho ${m.ano}`, `You said ${m.ano}`), L('Veremos quién se acerca más.', 'Let’s see who gets closest.')); espera(m.ok ? L('¡Correcto!', 'Correct!') : L('No era eso', 'That was not it'), L('Espera a los demás.', 'Wait for the others.'), m.ok ? '+' + m.pts : ''); navigator.vibrate?.(m.ok ? [40, 40, 90] : 160); }
-    else if (m.t === 'r') { $('a').blur(); puntos(m.total); espera(m.exacto ? L('¡Exacto!', 'Exactly!') : m.ano && m.ok ? L('¡Te has acercado!', 'You got close!') : m.ok ? L('¡Bien!', 'Nice!') : L('Esta vez no', 'Not this time'), `${m.ano ? L(`Has dicho ${m.ano}. `, `You said ${m.ano}. `) : ''}${L(`Era ${m.sol}. Vas en la posición ${m.pos} de ${m.de}.`, `It was ${m.sol}. You are number ${m.pos} of ${m.de}.`)}${m.nota ? ' ' + m.nota : ''}${m.racha ? L(` ¡${m.racha} seguidas!`, ` ${m.racha} in a row!`) : ''}`, m.ok ? '+' + m.pts : ''); }
+    else if (m.t === 'v') { $('a').blur(); if (m.ano) return espera(L(`Has dicho ${m.ano}`, `You said ${m.ano}`), L('Veremos quién se acerca más.', 'Let’s see who gets closest.')); espera(m.ok ? L('¡Correcto!', 'Correct!') : L('No era eso', 'That was not it'), L('Espera a los demás.', 'Wait for the others.'), m.ok ? '+' + m.pts : '', m.ok ? 'ok' : 'ko'); navigator.vibrate?.(m.ok ? [40, 40, 90] : 160); }
+    else if (m.t === 'r') { $('a').blur(); puntos(m.total); espera(m.exacto ? L('¡Exacto!', 'Exactly!') : m.ano && m.ok ? L('¡Te has acercado!', 'You got close!') : m.ok ? L('¡Bien!', 'Nice!') : L('Esta vez no', 'Not this time'), `${m.ano ? L(`Has dicho ${m.ano}. `, `You said ${m.ano}. `) : ''}${L(`Era ${m.sol}. Vas en la posición ${m.pos} de ${m.de}.`, `It was ${m.sol}. You are number ${m.pos} of ${m.de}.`)}${m.nota ? ' ' + m.nota : ''}${m.racha ? L(` ¡${m.racha} seguidas!`, ` ${m.racha} in a row!`) : ''}`, m.ok ? '+' + m.pts : '', m.ok ? 'ok' : 'ko'); }
     else if (m.t === 'fin') { puntos(m.total); espera(m.pos === 1 && m.total ? L('¡Has ganado!', 'You won!') : L(`Has quedado en la posición ${m.pos}`, `You finished number ${m.pos}`), L(`${m.total} puntos entre ${m.de} ${m.de === 1 ? 'jugador' : 'jugadores'}.`, `${m.total} points, ${m.de} ${m.de === 1 ? 'player' : 'players'}.`) + (m.nota ? ' ' + m.nota : ''), L(m.pos + 'º', '#' + m.pos)); }
   }
   function pregunta(m) {
     if (m.hecho && m.ano) return espera(L(`Has dicho ${m.ano}`, `You said ${m.ano}`), L('Veremos quién se acerca más.', 'Let’s see who gets closest.'));
     if (m.hecho) return espera(m.pts ? L('¡Correcto!', 'Correct!') : L('No era eso', 'That was not it'), L('Espera a los demás.', 'Wait for the others.'), m.pts ? '+' + m.pts : '');
-    const previo = m.n === n && !$('ask').hidden && !listo ? $('a').value : ''; ver('ask'); n = m.n; seg = m.segundos; fin = performance.now() + m.quedan * 1000; listo = false; $('q').textContent = m.q; $('fb').textContent = '';
+    const previo = m.n === n && !$('ask').hidden && !listo ? $('a').value : ''; ver('ask'); document.body.dataset.estado = ''; n = m.n; seg = m.segundos; fin = performance.now() + m.quedan * 1000; listo = false; $('q').textContent = m.q; $('fb').textContent = '';
     $('fa').hidden = !!m.opciones; $('ops').replaceChildren(...(m.opciones || []).map(o => { const b = document.createElement('button'); b.textContent = o; b.onclick = () => { if (listo) return; b.className = 'me'; for (const x of $('ops').children) x.disabled = true; manda(o); }; return b; }));
     $('a').value = previo; $('a').disabled = $('send').disabled = false; $('a').inputMode = m.kind === 'ano' ? 'numeric' : 'text'; $('a').placeholder = L({ titulo: 'Título', artista: 'Artista', ano: 'Año' }, { titulo: 'Title', artista: 'Artist', ano: 'Year' })[m.kind] || ''; if (!m.opciones) $('a').focus(); tic();
   }
-  function tic() { if ($('ask').hidden) return; const q = Math.max(0, (fin - performance.now()) / 1000); $('time').firstChild.style.transform = `scaleX(${q / seg})`; if (!q) { $('send').disabled = $('a').disabled = true; if (!listo) $('fb').textContent = L('¡Tiempo!', 'Time!'); return; } requestAnimationFrame(tic); }
+  function tic() { if ($('ask').hidden) return; const q = Math.max(0, (fin - performance.now()) / 1000); $('time').firstChild.style.transform = `scaleX(${q / seg})`; $('time').classList.toggle('prisa', q > 0 && q < 6); if (!q) { $('send').disabled = $('a').disabled = true; if (!listo) $('fb').textContent = L('¡Tiempo!', 'Time!'); return; } requestAnimationFrame(tic); }
   function manda(text) { if (listo || !con?.open) return void ($('fb').textContent = L('Sin conexión, reconectando…', 'No connection, reconnecting…')); listo = true; $('send').disabled = true; $('fb').textContent = L('Enviado', 'Sent'); con.send({ t: 'a', n, text }); }
   $('fa').onsubmit = e => { e.preventDefault(); const v = $('a').value.trim(); if (v) manda(v); };
   $('fj').onsubmit = e => { e.preventDefault(); const nm = $('name').value.trim(); if (!sala) sala = $('code').value.trim().toUpperCase(); if (!nm || !sala) return; if (!prueba) set('nombre', nm); fuera = false; $('go').disabled = true; $('jm').textContent = L('Entrando…', 'Joining…'); conectar(); };

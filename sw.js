@@ -1,5 +1,5 @@
 // Guarda la app para que abra al instante; siempre intenta primero la versión nueva.
-const CACHE = 'stop-musical-31', FILES = ['./', 'movil.html', 'peerjs.js', 'qr.js', 'reserva.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
+const CACHE = 'stop-musical-32', FILES = ['./', 'movil.html', 'peerjs.js', 'qr.js', 'reserva.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

@@ -102,14 +102,80 @@ main{animation:fade .7s both}@keyframes fade{from{opacity:0}}
 [data-phase=end] #premio{display:flex;gap:.7em;align-items:center;justify-content:center;min-height:3.4em;font-size:1.35em;line-height:1.3}[data-phase=end] #premio:not(:empty){align-self:center;padding:.35em 1.1em;border:1px solid var(--line);border-radius:18px;background:var(--panel)}#premio p{margin:0;max-width:34em;text-align:left;text-wrap:balance}#premio .emo{font-size:2.3em;flex:none}#premio.entra>*{animation:cae .5s cubic-bezier(.2,1.4,.4,1) both}
 [data-phase=end] #abajo:not(:empty){display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;font-size:.85em}.puestin{display:flex;gap:.5em;padding:.25em .8em;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--dim);animation:cae .5s both}.puestin i{font-style:normal;color:var(--c)}.puestin b{font-weight:500;color:var(--ink)}
 @keyframes grow{from{transform:scaleY(0)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Acabado: luz, materiales y detalle ---------- */
+:root{--line:#24352d;--panel:#0f1b17;--luz:inset 0 1px #ffffff12;--sombra:0 18px 40px -22px #000c;--sale:cubic-bezier(.2,.8,.2,1);--tono:#ffd9a0}
+[data-tono=artista]{--tono:#ff7a68}[data-tono=ano]{--tono:#6db4ff}[data-tono=linea]{--tono:#4fd18b}[data-tono=quien]{--tono:#d3a4ff}
+body{background:radial-gradient(120vmax 70vmax at 50% -22vmax,#14251e 0,#0b1612 45%,#08110e00 75%),radial-gradient(70vmax 34vmax at 50% 112%,#2a1410 0,#08110e00 75%),var(--bg)}
+/* Un foco cálido detrás del presentador; en la partida toma el color de la pregunta. */
+#aura{position:fixed;inset:-20vmax;pointer-events:none;background:var(--tono);opacity:.1;-webkit-mask:radial-gradient(38vmax 34vmax at 71% 50%,#000,#0000);mask:radial-gradient(38vmax 34vmax at 71% 50%,#000,#0000);transition:background-color 1.4s,opacity 1.2s}
+body:has(#game:not([hidden])) #aura{-webkit-mask-image:radial-gradient(46vmax 36vmax at 34% 52%,#000,#0000);mask-image:radial-gradient(46vmax 36vmax at 34% 52%,#000,#0000);opacity:.13}[data-phase=play] #aura{opacity:.19}[data-phase=end] #aura{opacity:.1}
+/* Grano muy fino: quita las franjas de los degradados en la tele. */
+body::after{content:'';position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.500 -.4'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23r)'/%3E%3C/svg%3E")}
+/* Botones */
+button{border-color:#3d5047;background:linear-gradient(#ffffff0d,#ffffff03);box-shadow:var(--luz);transition:transform .25s var(--sale),border-color .25s,background-color .25s,box-shadow .25s,color .25s}
+button:hover:not(:disabled){border-color:#8fa399;background-color:#ffffff0a}button:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.5}
+button.go,#next,#again,.idiomas button[aria-pressed=true]{background:linear-gradient(#fffaf0,#ecdfc8);border-color:#fff7e6;color:#141008}
+button.go{position:relative;overflow:hidden;box-shadow:inset 0 1px #fff,inset 0 -2px 5px #b98a4a55,0 14px 40px -14px #ffd9a08c,0 0 0 6px #ffd9a012}button.go:hover:not(:disabled){transform:translateY(-2px);box-shadow:inset 0 1px #fff,inset 0 -2px 5px #b98a4a55,0 20px 46px -14px #ffd9a0b3,0 0 0 8px #ffd9a01c;border-color:#fff}
+button.go::after{content:'';position:absolute;inset:0 auto 0 0;width:38%;background:linear-gradient(100deg,#fff0,#ffffffc9,#fff0);transform:translateX(-120%) skewX(-18deg);animation:destello 8s 2.500s infinite}@keyframes destello{0%{transform:translateX(-120%) skewX(-18deg)}14%,100%{transform:translateX(380%) skewX(-18deg)}}
+/* Portada */
+.view.hero h1{white-space:nowrap;letter-spacing:-.045em}.qu{white-space:nowrap}.q{height:.79em;width:auto;vertical-align:-.105em;margin-right:-.005em;overflow:visible}.q .surco{transform-origin:49px 52px;animation:s 9s linear infinite}
+.view.hero #sum{gap:0;margin:1.7em 0 1.5em}#setup .dato{min-height:0;padding:.15em 1.1em;border:0;border-left:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--dim);font-weight:400}#setup .dato:first-child{padding-left:0;border:0}#setup .dato b{color:var(--ink);font-weight:500;font-size:1.25em;margin-right:.1em;font-variant-numeric:tabular-nums}#setup .dato:hover{color:var(--gold);transform:none}
+.idiomas{display:inline-flex;gap:3px;padding:4px;border:1px solid var(--line);border-radius:99px;background:#0a1411}#setup .idiomas button{border-color:#0000;background-color:#0000;box-shadow:none;min-height:38px;padding:.3em 1.1em;color:var(--dim)}#setup .idiomas button:not([aria-pressed=true]){background:none}#setup .idiomas button[aria-pressed=true]{color:#141008}
+.view.hero>div:first-child>*{animation:entra .8s var(--sale) both}.view.hero>div:first-child>:nth-child(2){animation-delay:.08s}.view.hero>div:first-child>:nth-child(3){animation-delay:.16s}.view.hero>div:first-child>:nth-child(4){animation-delay:.24s}.view.hero>div:first-child>:nth-child(n+5){animation-delay:.32s}@keyframes entra{from{opacity:0;transform:translateY(18px)}}
+.view.hero .host{animation:baja 1.3s cubic-bezier(.2,1.15,.4,1) both}@keyframes baja{from{transform:translateY(-70%)}}
+/* Menú: una cápsula con la luz que se desliza hasta donde estás */
+nav{position:relative;justify-self:center;width:min(94vw,34em);margin:0 auto max(16px,env(safe-area-inset-bottom));padding:5px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(#14231d,#0c1713);box-shadow:var(--luz),0 20px 50px -18px #000}
+nav::before{content:'';position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/4);border-radius:19px;background:linear-gradient(#ffd9a026,#ffd9a00f);box-shadow:inset 0 0 0 1px #ffd9a03d;transform:translateX(calc(100%*var(--i,0)));transition:transform .5s cubic-bezier(.3,1.25,.4,1)}
+#setup nav button{position:relative;background:none;box-shadow:none;border-radius:19px;min-height:0;padding:.45em 2px}#setup nav button:hover{color:var(--ink)}#setup nav button[aria-current]{color:var(--gold)}nav svg{transition:transform .4s var(--sale)}nav [aria-current] svg{transform:translateY(-1px) scale(1.08)}
+/* Apartados */
+.view h2{letter-spacing:-.03em}.grupo,#ayuda{background:linear-gradient(#13211c,#0d1814);box-shadow:var(--luz),var(--sombra)}.grupo{border-radius:20px;transition:border-color .3s}.grupo[open],.grupo:hover{border-color:#3a5046}.grupo[open]>div{animation:entra .45s var(--sale) both}
+.grupo>div{gap:0;padding-top:0;justify-items:stretch}.grupo .check{padding:.62em 0;border-top:1px solid #ffffff0c}.grupo .sub{justify-self:start;margin-top:.8em}.check{align-items:center;cursor:pointer}
+@media(min-width:1000px){[data-view=canciones]{max-width:58em}#lists{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#lists>*{margin:0!important}#lists>:not(.grupo){grid-column:1/-1}}
+/* Interruptores en vez de casillas */
+input[type=checkbox],.item input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:2.500em;min-height:1.400em;height:1.400em;margin:0;border:1px solid #3d5047;border-radius:99px;background:#08110e;box-shadow:inset 0 2px 5px #0008;cursor:pointer;transition:background-color .25s,border-color .25s}input[type=checkbox]::before{content:'';position:absolute;left:.16em;top:50%;margin-top:-.48em;width:.96em;height:.96em;border-radius:50%;background:#7c8d84;box-shadow:0 1px 3px #000a;transition:transform .3s cubic-bezier(.3,1.4,.5,1),background-color .25s}
+input[type=checkbox]:checked{background:#c99a55;border-color:#ffd9a0}input[type=checkbox]:checked::before{transform:translateX(1.120em);background:#fff8ea}input[type=checkbox]:disabled{opacity:.4;cursor:default}
+#setup label:not(.check) input:not([type=range]),#setup label select,#setup label textarea,.item input:not([type=checkbox]){padding-inline:.9em;border:1px solid var(--line);border-radius:14px;background-color:#0b1512;box-shadow:inset 0 2px 6px #0006;margin-top:.35em;transition:border-color .25s}#setup label select{appearance:none;-webkit-appearance:none;padding-right:2.600em;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ffd9a0' stroke-width='1.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500L6 6l4.500-4.500'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1em center;background-size:.75em}
+#setup label input:focus,#setup label select:focus,#setup label textarea:focus{border-color:var(--gold)}
+#room{padding:1.3em;border:1px solid var(--line);border-radius:26px;background:linear-gradient(#13211c,#0d1814);box-shadow:var(--luz),var(--sombra)}#qr{box-shadow:0 0 0 6px #ffd9a014,0 16px 40px -14px #ffd9a04d}
+.chip{background:linear-gradient(#16251f,#0e1915);box-shadow:var(--luz)}
+/* Presentador */
+.host svg .reloj{stroke:var(--tono);stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke 1s}[data-modo=movil][data-phase=play] .reloj,[data-modo=movil][data-phase=cierre] .reloj{opacity:.9;animation:cuerda 30s linear both}@keyframes cuerda{from{stroke-dashoffset:0}to{stroke-dashoffset:100}}
+.spin .disc{animation-duration:3.600s}.ondas circle{opacity:0;transform-origin:150px 190px}.spin .ondas circle{animation:onda2 3.600s ease-out infinite}.spin .ondas circle+circle{animation-delay:1.800s}@keyframes onda2{0%{opacity:.34;transform:scale(1)}100%{opacity:0;transform:scale(1.42)}}.spin .halo{animation:late 1.800s ease-in-out infinite alternate}@keyframes late{from{opacity:.65}to{opacity:1}}
+.cerrados{opacity:0}[data-phase=play] .cerrados,[data-phase=cierre] .cerrados{opacity:1}[data-phase=play] .abiertos,[data-phase=cierre] .abiertos{opacity:0}
+.cara{transform-origin:150px 190px}[data-phase=play] .cara,[data-phase=cierre] .cara{animation:cabecea 1.100s ease-in-out infinite alternate}@keyframes cabecea{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(2px)}}
+.cejas{transition:transform .35s var(--sale);transform-origin:150px 165px}.talk .cejas{animation:cejas 1.900s ease-in-out infinite}@keyframes cejas{0%,55%,100%{transform:none}25%{transform:translateY(-4px)}75%{transform:translateY(-2px) rotate(-2deg)}}[data-phase=reveal] .cejas,[data-phase=done] .cejas{transform:translateY(-3px)}
+.eye{animation:blink 4.600s infinite,mira 11s ease-in-out infinite}@keyframes mira{0%,38%,62%,100%{translate:0 0}42%,58%{translate:3px 0}72%,84%{translate:-2.500px 1px}}
+.mouth{transform-origin:150px 205px;transition:transform .3s}.talk .mouth{animation:habla .62s linear infinite;transform-origin:150px 205px}@keyframes habla{0%,100%{transform:scale(1,.45)}14%{transform:scale(.92,1)}28%{transform:scale(1.02,.3)}45%{transform:scale(.8,1.120)}62%{transform:scale(1.04,.55)}80%{transform:scale(.88,.9)}}
+[data-phase=play] .mouth,[data-phase=cierre] .mouth{transform:scale(.8,.62)}.lazo{transform-origin:150px 268px;animation:lazo 5s ease-in-out infinite alternate}@keyframes lazo{from{transform:rotate(-1.500deg)}to{transform:rotate(1.500deg)}}
+/* Partida */
+#marcha{display:grid;gap:.55em}#count{font-weight:500}#avance{display:flex;gap:5px}#avance i{width:clamp(8px,1.500vw,30px);height:4px;border-radius:9px;background:var(--line);transition:background-color .6s}#avance .hecha{background:#8b7a5c}#avance .esta{background:var(--tono);box-shadow:0 0 12px var(--tono)}
+#eq{align-items:center;gap:.22em;height:4.600em}#eq i{border-radius:99px;background:var(--tono);transform-origin:center;opacity:.85;transition:background-color 1s}
+#clock{height:.55em;background:#0a1411;box-shadow:inset 0 1px 3px #000a,0 0 0 1px var(--line)}#clock i{border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--tono) 55%,#fff),var(--tono))}[data-modo=movil] #clock.run i{animation:run var(--t,12s) linear both,prisa .5s 24s ease-in-out infinite alternate}@keyframes prisa{to{filter:brightness(1.6) saturate(1.3)}}#bar i{background:var(--tono)}
+#hint{color:var(--tono);transition:color 1s}#hint i{border-color:var(--tono)}
+@media(min-width:821px){#teams:has(.player:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}#teams:has(.player:nth-child(7):last-child),#teams:has(.player:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+#card{gap:2.900em;padding:1em 1.400em 1em 1em;border:1px solid var(--line);border-radius:22px;background:linear-gradient(110deg,#16251f,#0d1814 65%);box-shadow:var(--luz),var(--sombra)}
+/* La portada es una funda y el disco asoma por el lado */
+.funda{position:relative;flex:none;width:6.400em;height:6.400em}.funda::before{content:'';position:absolute;inset:0;z-index:1;border-radius:6px;background:linear-gradient(135deg,#a92a24,#5a1012)}#card .funda img{position:absolute;inset:0;z-index:2;width:100%;height:100%;border-radius:6px;object-fit:cover;animation:none}.funda::after{content:'';position:absolute;inset:0;z-index:3;border-radius:6px;box-shadow:inset 0 0 0 1px #ffffff1f,8px 0 18px -8px #000c;background:linear-gradient(115deg,#ffffff2e,#fff0 32%)}
+.vin{position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle,#050807 0 4%,var(--tono) 4.500% 17%,#0000 17.500%),conic-gradient(from 20deg,#ffffff24,#0000 12% 38%,#ffffff1f 50%,#0000 62% 88%,#ffffff24),repeating-radial-gradient(circle,#0a0e0c 0 1.500px,#161d1a 1.500px 3px);animation:asoma 1.100s .55s var(--sale) both}@keyframes asoma{from{transform:none}to{transform:translateX(var(--asoma,44%)) rotate(200deg)}}#card{animation:rise .7s .1s both}.funda{animation:entra .7s .15s var(--sale) both}
+#card .y{font-weight:200;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.player{overflow:visible;background:linear-gradient(#16251f,#0d1814);box-shadow:var(--luz)}.player::after{content:'';position:absolute;left:14px;right:14px;bottom:-1px;height:2px;border-radius:2px;background:var(--c);transform:scaleX(var(--v,0));transform-origin:left;opacity:.75;transition:transform .9s var(--sale)}.player .n{font-weight:300;font-variant-numeric:tabular-nums}.team{background:linear-gradient(#16251f,#0d1814)}
+/* Podio: peldaños con canto y un foco sobre quien gana */
+.esc{position:relative;border-radius:.35em .35em 0 0;background:linear-gradient(90deg,#ffffff2e,#fff0 22% 78%,#0003),linear-gradient(var(--c),color-mix(in srgb,var(--c) 28%,#08110e));box-shadow:inset 0 .16em #ffffff7a,inset 0 -3em 3em -2em #08110ecc}#podium{border-bottom:1px solid #ffd9a040;gap:.5em}.puesto b{text-shadow:0 2px 12px #000}.puesto span{font-variant-numeric:tabular-nums}
+.sale:has(.cor)::before{content:'';position:absolute;left:50%;bottom:0;width:230%;height:135%;transform:translateX(-50%);background:linear-gradient(#ffe9c400,#ffe9c430 40%,#ffe9c400);clip-path:polygon(44% 0,56% 0,82% 100%,18% 100%);animation:fade 1.600s .3s both;pointer-events:none}.puesto>*{position:relative}#podium .cor{position:relative;filter:drop-shadow(0 0 16px #ffcf4d8c)}
+.puestin{background:linear-gradient(#16251f,#0d1814)}[data-phase=end] #premio:not(:empty){background:linear-gradient(#17271f,#0e1915);box-shadow:var(--luz),var(--sombra)}
+/* Al desplazar, el contenido se funde antes de llegar a las luces y al menú */
+#views:not(:has(.hero:not([hidden]))){-webkit-mask:linear-gradient(#0000 max(34px,3vw),#000 max(92px,7.200vw),#000 calc(100% - 46px),#0000);mask:linear-gradient(#0000 max(34px,3vw),#000 max(92px,7.200vw),#000 calc(100% - 46px),#0000)}#views{padding-bottom:50px}.view.hero{padding-bottom:0}#views:has(.hero:not([hidden])){padding-bottom:16px}
+@media(max-width:560px){#setup .dato{padding-inline:.5em;font-size:.92em}#room{flex-direction:column;text-align:center}#card .y{font-size:1.600em}#card{padding-right:1em}#card b{font-size:1.200em;overflow-wrap:anywhere}[data-phase=end] #ctl{justify-content:flex-start}[data-phase=end] #premio{font-size:1.100em}.view.hero .host{margin-inline:auto}nav{border-radius:22px}.view.hero h1{font-size:15.500vw}#card{gap:1.500em;--asoma:24%}.funda{width:5em;height:5em}}
+@media(max-height:800px) and (min-width:821px){.funda{width:5.200em;height:5.200em}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.vin{transform:translateX(var(--asoma,44%))}}
 </style></head><body>
-<canvas id="sky" aria-hidden="true"></canvas><div id="flash" aria-hidden="true"></div>
+<div id="aura" aria-hidden="true"></div><canvas id="sky" aria-hidden="true"></canvas><div id="flash" aria-hidden="true"></div>
 <div id="garland" aria-hidden="true"></div>
 <main id="setup">
  <div id="views">
- <section class="view hero" data-view="jugar"><div><h1>Music Quiz</h1><p id="how"></p>
-  <button class="go" id="start">Empezar partida</button><p id="sum"></p>
+ <section class="view hero" data-view="jugar"><div><h1 aria-label="Music Quiz"><span aria-hidden="true">Music <span class="qu"><svg class="q" viewBox="0 0 100 108" aria-hidden="true"><circle cx="49" cy="52" r="45" fill="#050807"/><g class="surco" fill="none" stroke="#ffd9a0"><circle cx="49" cy="52" r="37" stroke-width=".8" stroke-dasharray="70 20 90 12" opacity=".5"/><circle cx="49" cy="52" r="31" stroke-width=".8" stroke-dasharray="50 14 80 30" opacity=".4"/><circle cx="49" cy="52" r="25" stroke-width=".8" stroke-dasharray="90 24" opacity=".5"/></g><circle cx="49" cy="52" r="15" fill="#ea4437"/><circle cx="49" cy="52" r="2.500" fill="#050807"/><circle cx="49" cy="52" r="45.500" fill="none" stroke="currentColor" stroke-width="5"/><path d="M66 70L93 102" stroke="currentColor" stroke-width="5.500" stroke-linecap="round"/></svg>uiz</span></span></h1><p id="how"></p>
+  <button class="go" id="start">Empezar partida</button><div id="sum" class="row"></div>
   <div class="row idiomas" role="group" aria-label="Idioma del juego"><button data-idioma="es" lang="es">Español</button><button data-idioma="en" lang="en">English</button></div>
   <div class="row"><button id="install" hidden>Instalar app</button><button data-full>Pantalla completa</button></div></div><div class="host"></div></section>
  <section class="view" data-view="canciones" hidden><h2>Canciones</h2><div id="lists"></div>
@@ -139,7 +205,7 @@ main{animation:fade .7s both}@keyframes fade{from{opacity:0}}
  <nav aria-label="Secciones"><button data-tab="jugar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Jugar</button><button data-tab="canciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Canciones</button><button data-tab="equipos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.7 4 2.5 4 5.5"/></svg>Jugadores</button><button data-tab="pruebas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Pruebas</button></nav>
 </main>
 <main id="game" hidden>
- <div id="top" class="row"><b id="count"></b><div class="row"><span id="mic"></span><button class="sub" data-full>Pantalla completa</button><button class="sub" id="quit">Terminar</button></div></div>
+ <div id="top" class="row"><div id="marcha"><b id="count"></b><span id="avance" aria-hidden="true"></span></div><div class="row"><span id="mic"></span><button class="sub" data-full>Pantalla completa</button><button class="sub" id="quit">Terminar</button></div></div>
  <div id="stage"><div class="host"></div><div>
   <div id="say" class="big" aria-live="polite"></div><div id="eq" aria-hidden="true"></div><div id="bar"><i></i></div><div id="clock"><i></i></div><p id="hint"></p><p id="heard"></p>
   <div id="card" hidden></div><div id="premio" aria-live="polite"></div><div id="podium" hidden></div><div id="abajo"></div>
@@ -356,8 +422,9 @@ function letrasPista(p, sec) {
   const n = p.orden.length; if (sec < PISTA_DE || n < 2) return 0; const max = Math.max(1, Math.floor(n * .75));
   return Math.min(max, 1 + Math.floor((max - 1) * Math.min(1, (sec - PISTA_DE) / (PISTA_A - PISTA_DE)) + 1e-9));
 }
-// Parte de los puntos del año según lo cerca que quede: exacto, todo; a un año, el 80 %; a diez, el 8 %.
-const parteAno = d => d === 0 ? 1 : d <= 10 ? .8 - .08 * (d - 1) : 0;
+// Puntos del año en el móvil, según a cuántos años se quede. La rapidez suma 50 como mucho, menos que un solo año de diferencia: sirve para desempatar.
+const CERCA = [950, 800, 700, 600, 500, 420, 340, 270, 200, 140, 80];
+const puntosAno = (d, tardanza) => d > 10 ? 0 : CERCA[d] + Math.round(5 * (1 - Math.min(1, tardanza))) * 10;
 const speedPoints = sec => sec < 7 ? 3 : sec < 15 ? 2 : 1;
 const yearPoints = (g, y) => { const d = Math.abs(g - y); return d === 0 ? 3 : d <= 2 ? 2 : d <= 10 ? 1 : 0; };
 
@@ -2593,14 +2660,48 @@ try {
 } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} };
 
-document.querySelectorAll('.host').forEach((h, n) => h.innerHTML = `<svg viewBox="0 0 300 340" role="img" aria-label="El presentador, un disco de vinilo colgado como una bola de Navidad"><defs><radialGradient id="h${n}"><stop offset=".55" stop-color="#ffd9a0" stop-opacity=".38"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient><linearGradient id="l${n}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6a58"/><stop offset="1" stop-color="#b3201f"/></linearGradient><linearGradient id="k${n}"><stop stop-color="#fff0cf"/><stop offset="1" stop-color="#b98a4a"/></linearGradient></defs><circle class="halo" cx="150" cy="190" r="196" fill="url(#h${n})"/><path d="M150-260V22" stroke="#b98a4a" stroke-width="1.5"/><circle cx="150" cy="31" r="10" fill="none" stroke="#e2bd80" stroke-width="3"/><rect x="131" y="40" width="38" height="20" rx="4" fill="url(#k${n})"/><g class="disc"><circle cx="150" cy="190" r="134" fill="#030706" stroke="#33453d"/>${[120, 107, 94].map(r => `<circle cx="150" cy="190" r="${r}" fill="none" stroke="#1d2a25"/>`).join('')}<path d="M150 70A120 120 0 0 1 248 121L212 146A76 76 0 0 0 150 114Z" fill="#fff" opacity=".09"/><path d="M150 310A120 120 0 0 1 52 259L88 234A76 76 0 0 0 150 266Z" fill="#fff" opacity=".05"/></g><circle cx="150" cy="190" r="66" fill="url(#l${n})"/><g class="eye"><circle cx="129" cy="180" r="7" fill="#08110e"/><circle cx="171" cy="180" r="7" fill="#08110e"/></g><g class="mouth"><path d="M128 201q22 7 44 0q-3 24-22 24t-22-24" fill="#08110e"/></g></svg>`);
+// ---------- El presentador ----------
+// Un vinilo colgado como un adorno. La luz se queda quieta y son los surcos y las letras los que giran, como en un disco de verdad.
+function dibujaDisco(n) {
+  const C = 150, Y = 190, P = (r, g) => { const a = (g - 90) * Math.PI / 180; return `${(C + r * Math.cos(a)).toFixed(1)} ${(Y + r * Math.sin(a)).toFixed(1)}`; };
+  // Un reflejo es un abanico de cuñas superpuestas, cada vez más estrechas.
+  const cuna = (g, a, r1, r2) => `M${P(r1, g - a)}A${r1} ${r1} 0 0 1 ${P(r1, g + a)}L${P(r2, g + a)}A${r2} ${r2} 0 0 0 ${P(r2, g - a)}Z`;
+  const reflejo = (g, ancho, color, op) => Array.from({ length: 14 }, (_, i) => `<path d="${cuna(g, ancho * (1 - i / 14), 131, 80)}" fill="${color}" opacity="${op}"/>`).join('');
+  const surcos = Array.from({ length: 23 }, (_, i) => { const r = 82 + i * 2.15, hueco = i % 7 === 6; return hueco ? `<circle r="${r}" stroke="#000" stroke-width="2.200" opacity=".7"/>` : `<circle r="${r}" stroke="#b9cfc4" stroke-width=".55" opacity="${(.1 + (i * 5 % 7) * .022).toFixed(3)}" stroke-dasharray="${60 + i * 37 % 90} ${8 + i * 11 % 30} ${120 + i * 23 % 70} ${5 + i * 7 % 18}" transform="rotate(${i * 67 % 360})"/>`; }).join('');
+  return `<svg viewBox="0 0 300 340" role="img" aria-label="El presentador, un disco de vinilo colgado como una bola de Navidad"><defs>
+<radialGradient id="h${n}"><stop offset=".62" stop-color="#ffd9a0" stop-opacity=".34"/><stop offset=".8" stop-color="#ffd9a0" stop-opacity=".09"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+<radialGradient id="v${n}" cx=".36" cy=".28" r=".85"><stop stop-color="#1b2521"/><stop offset=".55" stop-color="#090e0c"/><stop offset="1" stop-color="#020403"/></radialGradient>
+<radialGradient id="l${n}" cx=".35" cy=".26" r=".9"><stop stop-color="#ff8a72"/><stop offset=".42" stop-color="#ea4437"/><stop offset="1" stop-color="#8e1518"/></radialGradient>
+<linearGradient id="k${n}"><stop stop-color="#8d6230"/><stop offset=".22" stop-color="#ffeecb"/><stop offset=".45" stop-color="#cf9f5c"/><stop offset=".7" stop-color="#f6d9a2"/><stop offset="1" stop-color="#7a5226"/></linearGradient>
+<linearGradient id="o${n}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffeecb"/><stop offset=".5" stop-color="#b98a4a"/><stop offset="1" stop-color="#ffe0a8"/></linearGradient>
+<linearGradient id="b${n}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9c4"/><stop offset=".4" stop-color="#ffe9c4" stop-opacity=".1"/><stop offset=".7" stop-color="#4fd18b" stop-opacity=".05"/><stop offset="1" stop-color="#8fe0b8" stop-opacity=".7"/></linearGradient>
+<path id="t${n}" d="M150 114.500a75.500 75.500 0 1 1-.1 0"/><clipPath id="c${n}"><path d="M125 204q25 8 50 0q-3 27-25 27t-25-27"/></clipPath></defs>
+<circle class="halo" cx="150" cy="190" r="200" fill="url(#h${n})"/><g class="ondas" fill="none" stroke="#ffd9a0"><circle cx="150" cy="190" r="136"/><circle cx="150" cy="190" r="136"/></g>
+<circle class="reloj" cx="150" cy="190" r="141" pathLength="100" fill="none" stroke-width="3" stroke-linecap="round" transform="rotate(-90 150 190)"/><path d="M150-600V20" stroke="#6f5128" stroke-width="2.400"/><path d="M150-600V20" stroke="#f0cf96" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="150" cy="30" r="10" fill="none" stroke="url(#o${n})" stroke-width="3.500"/>
+<path d="M130 45q0-5 5-5h30q5 0 5 5l3 15q-23 5-46 0z" fill="url(#k${n})"/><path d="M137 42l-2 19M144 41l-1 21M150 41v21M156 41l1 21M163 42l2 19" stroke="#5e3f1b" stroke-width="1" opacity=".5"/>
+<circle cx="150" cy="190" r="134" fill="url(#v${n})"/>${reflejo(-42, 34, '#ffe3b8', .03)}${reflejo(138, 32, '#a9e6cb', .021)}${reflejo(62, 13, '#fff', .008)}${reflejo(242, 13, '#fff', .008)}
+<g class="disc"><g fill="none" transform="translate(150 190)">${surcos}</g><text font-family="Outfit,system-ui,sans-serif" font-size="7.600" font-weight="500" letter-spacing="1.700" fill="#e2bd80" opacity=".85"><textPath href="#t${n}" textLength="466">MUSIC QUIZ ✦ 33⅓ RPM ✦ MUSIC QUIZ ✦ STEREO ✦ </textPath></text></g>
+<circle cx="150" cy="190" r="133.200" fill="none" stroke="url(#b${n})" stroke-width="1.800"/>
+<circle cx="150" cy="190" r="68" fill="url(#l${n})"/><circle cx="150" cy="190" r="68" fill="none" stroke="url(#o${n})" stroke-width="2.600"/><circle cx="150" cy="190" r="63.500" fill="none" stroke="#ffd9a0" stroke-width=".7" opacity=".45"/><path d="M96 168a58 58 0 0 1 62-36a70 70 0 0 0-62 36" fill="#fff" opacity=".2"/>
+<g class="cara"><g fill="#ffb39c" opacity=".38"><ellipse cx="111" cy="202" rx="9" ry="6"/><ellipse cx="189" cy="202" rx="9" ry="6"/></g>
+<g class="cejas" fill="none" stroke="#3b0a0b" stroke-width="3.400" stroke-linecap="round"><path d="M117 163q9-7 18-3"/><path d="M165 160q9-4 18 3"/></g>
+<g class="abiertos"><g class="eye"><g fill="#1a0606"><ellipse cx="127" cy="181" rx="7.800" ry="9.600"/><ellipse cx="173" cy="181" rx="7.800" ry="9.600"/></g><g class="brillo" fill="#fff"><circle cx="124.500" cy="177" r="2.900"/><circle cx="170.500" cy="177" r="2.900"/><circle cx="130" cy="185" r="1.300" opacity=".7"/><circle cx="176" cy="185" r="1.300" opacity=".7"/></g></g></g>
+<g class="cerrados" fill="none" stroke="#1a0606" stroke-width="4" stroke-linecap="round"><path d="M118 184q9-11 18 0"/><path d="M164 184q9-11 18 0"/></g>
+<circle cx="150" cy="193" r="3.200" fill="url(#o${n})"/>
+<g class="mouth"><path d="M125 204q25 8 50 0q-3 27-25 27t-25-27" fill="#1a0606"/><g clip-path="url(#c${n})"><ellipse cx="150" cy="232" rx="15" ry="10" fill="#ff7d6b"/><path d="M128 203q22 8 44 0v5q-22 7-44 0z" fill="#fff6e6"/></g></g></g>
+<g class="lazo"><path d="M146 268q-22-17-33-12q-4 13 1 26q12 3 32-9z" fill="#17352a" stroke="url(#o${n})" stroke-width="1.500"/><path d="M154 268q22-17 33-12q4 13-1 26q-12 3-32-9z" fill="#17352a" stroke="url(#o${n})" stroke-width="1.500"/><path d="M121 262q10 3 20 7M121 276q10-1 20-5M179 262q-10 3-20 7M179 276q-10-1-20-5" stroke="#4fd18b" stroke-width="1" fill="none" opacity=".35"/><rect x="143.500" y="262" width="13" height="14" rx="4" fill="url(#o${n})"/></g></svg>`;
+}
+
+document.querySelectorAll('.host').forEach((h, n) => h.innerHTML = dibujaDisco(n));
 // Guirnalda de luces de lado a lado; el ritmo cambia con la fase de la partida.
 function garland() {
   const k0 = Math.max(1, document.documentElement.clientWidth / 1280), w = document.documentElement.clientWidth / k0, spans = Math.max(2, Math.round(w / 330)), sw = w / spans, C = ['#ff5a4d', '#ffd9a0', '#4fd18b', '#ffd9a0', '#6db4ff'];
-  let wire = 'M0 14', bulbs = '', n = 0;
-  for (let i = 0; i < spans; i++) { wire += `Q${(i + .5) * sw} 92 ${(i + 1) * sw} 14`;
-    for (let k = 1; k < 7; k++) { const t = k / 7, x = (i + t) * sw, y = 14 + 2 * t * (1 - t) * 78, j = n++ % C.length; bulbs += `<circle class="g" style="animation-delay:-${n * 1.37 % 4}s" cx="${x}" cy="${y + 12}" r="24" fill="url(#gl${j})"/><path d="M${x} ${y}v5" stroke="#4a5d54" stroke-width="4"/><ellipse cx="${x}" cy="${y + 12}" rx="4.5" ry="7" fill="${C[j]}"/>`; } }
-  $('garland').innerHTML = `<svg viewBox="0 0 ${w} 110"><defs>${C.map((c, i) => `<radialGradient id="gl${i}"><stop stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs><path d="${wire}" fill="none" stroke="#33453d" stroke-width="1.5"/>${bulbs}</svg>`;
+  let wire = 'M0 8', bulbs = '', n = 0;
+  for (let i = 0; i < spans; i++) { const cae = 62 + (i * 29 % 23); wire += `Q${(i + .5) * sw} ${8 + cae} ${(i + 1) * sw} 8`;
+    for (let k = 1; k < 7; k++) { const t = k / 7, x = (i + t) * sw, y = 8 + 2 * t * (1 - t) * cae, j = n++ % C.length, giro = ((n * 37) % 17 - 8) + (.5 - t) * 14;
+      bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${giro.toFixed(1)})"><circle class="g" style="animation-delay:-${(n * 1.37 % 4).toFixed(2)}s" cy="13" r="23" fill="url(#gl${j})"/><rect x="-2.600" y="-1" width="5.200" height="6.500" rx="1.300" fill="#6f5a35"/><path d="M-2.600 2h5.200" stroke="#c9a566" stroke-width=".8"/><path d="M0 5c4.600 0 5.200 4 4.600 7.500C4 16.500 1.600 20 0 21c-1.600-1-4-4.500-4.600-8.500C-5.200 9-4.600 5 0 5" fill="${C[j]}"/><ellipse cx="-1.500" cy="10" rx="1.100" ry="2.800" fill="#fff" opacity=".75"/></g>`; } }
+  $('garland').innerHTML = `<svg viewBox="0 0 ${w} 110"><defs>${C.map((c, i) => `<radialGradient id="gl${i}"><stop stop-color="${c}" stop-opacity=".62"/><stop offset=".45" stop-color="${c}" stop-opacity=".16"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs><path d="${wire}" fill="none" stroke="#1c2b24" stroke-width="2.600"/><path d="${wire}" fill="none" stroke="#52685d" stroke-width=".9" stroke-dasharray="5 4"/>${bulbs}</svg>`;
 }
 garland(); addEventListener('resize', garland);
 
@@ -2609,15 +2710,18 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const again = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 const title = t => { $('say').classList.toggle('long', t.length > 42); if ($('say').textContent !== t) $('say').innerHTML = t.split(' ').map((w, i) => `<span style="animation-delay:${i * 60}ms">${esc(w)}</span>`).join(' '); };
 const flash = c => { $('flash').style.setProperty('--c', c); again($('flash'), 'go'); };
-$('eq').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--c:${['#ff5a4d', '#ffd9a0', '#4fd18b', '#6db4ff'][i % 4]};--h:${(.3 + .7 * Math.abs(Math.sin(i * 2.3))).toFixed(2)};animation-duration:${(.32 + (i * 7 % 11) / 26).toFixed(2)}s;animation-delay:-${(i * 5 % 9) / 10}s"></i>`).join('');
+$('eq').innerHTML = Array.from({ length: 56 }, (_, i) => `<i style="--h:${((.22 + .78 * Math.abs(Math.sin(i * 2.3) * Math.cos(i * .7))) * (.35 + .65 * Math.sin((i + .5) / 56 * Math.PI))).toFixed(2)};animation-duration:${(.42 + (i * 7 % 11) / 22).toFixed(2)}s;animation-delay:-${(i * 5 % 9) / 8}s"></i>`).join('');
 const sky = $('sky'), cx = sky.getContext('2d'); let bits = [], W, H;
 const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.6, v: .02 + Math.random() * .04, s: Math.random() * 7 }));
 const fit = () => { W = sky.width = innerWidth; H = sky.height = innerHeight; }; fit(); addEventListener('resize', fit);
-function burst(color, n = 90) { if (calm) return; const u = W / 1280 + .4; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = (150 + Math.random() * 520) * u; bits.push({ x: W * (.3 + Math.random() * .4), y: H * .42, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220 * u, r: (2 + Math.random() * 5) * u, c: i % 3 ? color : '#ffd9a0', t: 1.2 + Math.random() * 1.4 }); } }
+function burst(color, n = 90) { if (calm) return; const u = W / 1280 + .4; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = (150 + Math.random() * 520) * u; bits.push({ x: W * (.3 + Math.random() * .4), y: H * .42, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220 * u, r: (3 + Math.random() * 5) * u, g: Math.random() * 6.28, w: (Math.random() - .5) * 13, f: 5 + Math.random() * 9, k: i % 5, c: i % 3 ? color : i % 2 ? '#ffd9a0' : '#fff3dc', t: 1.6 + Math.random() * 1.8 }); } }
 let last = 0;
 function sky1(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; cx.clearRect(0, 0, W, H); const u = W / 1280 + .3;
-  cx.fillStyle = '#f6efe2'; for (const f of flakes) { f.y += f.v * dt; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } cx.globalAlpha = .18 + f.r * .2; cx.beginPath(); cx.arc((f.x + Math.sin(now / 2600 + f.s) * .012) * W, f.y * H, f.r * u, 0, 7); cx.fill(); }
-  bits = bits.filter(b => (b.t -= dt) > 0); for (const b of bits) { b.vy += 620 * dt; b.x += b.vx * dt; b.y += b.vy * dt; cx.globalAlpha = Math.min(1, b.t); cx.fillStyle = b.c; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill(); }
+  cx.fillStyle = '#f6efe2'; for (const f of flakes) { f.y += f.v * dt; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } cx.globalAlpha = .1 + f.r * .15; cx.beginPath(); cx.arc((f.x + Math.sin(now / 2600 + f.s) * .012) * W, f.y * H, f.r * u, 0, 7); cx.fill(); }
+  // Papelitos que giran al caer y brillan cuando quedan de cara a la luz.
+  bits = bits.filter(b => (b.t -= dt) > 0); for (const b of bits) { const roce = Math.exp(-1.5 * dt); b.vx *= roce; b.vy = b.vy * roce + 640 * u * dt; b.x += (b.vx + Math.sin(b.t * b.f) * 34 * u) * dt; b.y += b.vy * dt; b.g += b.w * dt; const cara = Math.cos(b.t * b.f);
+    cx.save(); cx.globalAlpha = Math.min(1, b.t * 1.6) * (.62 + .38 * Math.abs(cara)); cx.translate(b.x, b.y); cx.rotate(b.g); cx.scale(1, Math.max(.12, Math.abs(cara))); cx.fillStyle = cara > .93 ? '#fffaf0' : b.c;
+    if (b.k) cx.fillRect(-b.r * .55, -b.r, b.r * 1.1, b.r * 2); else { cx.beginPath(); cx.arc(0, 0, b.r * .75, 0, 7); cx.fill(); } cx.restore(); }
   requestAnimationFrame(sky1); }
 if (!calm) requestAnimationFrame(sky1);
 const enFull = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -2670,9 +2774,12 @@ function drawSetup() {
 }
 function resumen() {
   const nS = new Set(players().flatMap(p => p.songs.map(songKey))).size;
-  $('sum').textContent = `${nS} ${L('canciones', 'songs')} · ${modoMovil() ? `${conectados().length} ${conectados().length === 1 ? L('jugador', 'player') : L('jugadores', 'players')}` : cfg.teams.join(L(' contra ', ' vs '))} · ${cfg.rounds} ${L('rondas', 'rounds')}`; $('how').innerHTML = modoMovil() ? L('Responde desde tu móvil. Treinta segundos por canción: el más rápido se lleva más puntos.', 'Answer on your phone. Thirty seconds per song: the fastest gets the most points.') : L(`Cuando la sepas, grita <b>${esc(cfg.kw.toUpperCase())}</b> y el nombre de tu equipo.`, `When you know it, shout <b>${esc(cfg.kw.toUpperCase())}</b> and your team name.`);
+  const dato = (ir, n, t) => `<button class="dato" data-ir="${ir}"><b>${esc(n)}</b> ${esc(t)}</button>`, datos = dato('canciones', nS, L('canciones', 'songs')) + (modoMovil() ? dato('equipos', conectados().length, conectados().length === 1 ? L('jugador', 'player') : L('jugadores', 'players')) : dato('equipos', cfg.teams.join(L(' contra ', ' vs ')), '')) + dato('pruebas', cfg.rounds, L('rondas', 'rounds'));
+  if ($('sum').dataset.v !== datos) { $('sum').dataset.v = datos; $('sum').innerHTML = datos; }
+  $('how').innerHTML = modoMovil() ? L('Responde desde tu móvil. Treinta segundos por canción: el más rápido se lleva más puntos.', 'Answer on your phone. Thirty seconds per song: the fastest gets the most points.') : L(`Cuando la sepas, grita <b>${esc(cfg.kw.toUpperCase())}</b> y el nombre de tu equipo.`, `When you know it, shout <b>${esc(cfg.kw.toUpperCase())}</b> and your team name.`);
 }
-const tab = t => { document.querySelectorAll('[data-view]').forEach(v => v.hidden = v.dataset.view !== t); document.querySelectorAll('[data-tab]').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === t)); $('views').scrollTop = 0; };
+const tab = t => { document.querySelectorAll('[data-view]').forEach(v => v.hidden = v.dataset.view !== t); document.querySelectorAll('[data-tab]').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === t)); document.querySelector('nav').style.setProperty('--i', ['jugar', 'canciones', 'equipos', 'pruebas'].indexOf(t)); $('views').scrollTop = 0; };
+$('sum').onclick = e => { const b = e.target.closest('[data-ir]'); if (b) tab(b.dataset.ir); };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { $('msg').textContent = ''; tab(b.dataset.tab); });
 function addList(name, text) {
   const songs = parseList(text);
@@ -2779,7 +2886,13 @@ $('oir').onclick = probarVoz; window.speechSynthesis?.addEventListener?.('voices
 const au = $('au'); let G = null, R = null;
 const phase = p => { R.phase = p; draw(); };
 const live = r => G && R === r;
+// Una rayita por canción arriba, y el color de la luz de la sala según lo que se pregunta.
+function ambiente() {
+  const b = document.body.dataset; b.tono = R?.kind || ''; b.modo = G?.phone ? 'movil' : 'voz';
+  const n = R?.n || 0, v = n + '/' + G.total; if ($('avance').dataset.v !== v) { $('avance').dataset.v = v; $('avance').innerHTML = n ? Array.from({ length: G.total }, (_, i) => `<i class="${i + 1 < n ? 'hecha' : i + 1 === n ? 'esta' : ''}"></i>`).join('') : ''; }
+}
 function draw() {
+  ambiente();
   const p = document.body.dataset.phase = R?.phase || '', busy = ['buzz', 'answer'].includes(p);
   if (G.phone) { $('count').textContent = R?.n ? L(`Canción ${R.n} de ${G.total}`, `Song ${R.n} of ${G.total}`) : ''; document.querySelectorAll('#game .host').forEach(h => h.classList.toggle('spin', !au.paused)); return dibujarMoviles(p); }
   $('clock').style.removeProperty('--t'); $('reveal').textContent = L('Nadie la sabe', 'Nobody knows');
@@ -2946,7 +3059,8 @@ const anoRef = r => r.kind === 'linea' ? `${cleanTitle(r.ref.title)} ${L('es del
 function tarjeta(r) {
   const s = r.song, title = cleanTitle(s.title);
   G.past.push(s); $('hint').textContent = ''; $('card').hidden = false;
-  $('card').innerHTML = `${s.art ? `<img alt="" src="${esc(s.art)}">` : ''}<div><b>${esc(title)}</b>${esc(s.artist.replace(/;/g, ', '))}${players().length > 1 ? `<br><small>${L('En la lista de', 'On the list of')} ${esc(s.owners.join(L(' y ', ' and ')))}</small>` : ''}${anoRef(r) ? `<br><small>${esc(anoRef(r))}</small>` : ''}</div>${s.year ? `<span class="y">${s.year}</span>` : ''}`;
+  $('card').innerHTML = `<span class="funda"><i class="vin"></i>${s.art ? `<img alt="" src="${esc(s.art)}">` : ''}</span><div><b>${esc(title)}</b>${esc(s.artist.replace(/;/g, ', '))}${players().length > 1 ? `<br><small>${L('En la lista de', 'On the list of')} ${esc(s.owners.join(L(' y ', ' and ')))}</small>` : ''}${anoRef(r) ? `<br><small>${esc(anoRef(r))}</small>` : ''}</div>${s.year ? `<span class="y">${s.year}</span>` : ''}`;
+  const img = $('card').querySelector('img'); if (img) img.onerror = () => img.remove(); // Sin portada queda la funda lisa.
   if (s.year && !calm) { const y = $('card').querySelector('.y'), t0 = performance.now(); (function step(n) { const k = Math.min(1, (n - t0) / 1100); y.textContent = Math.round(s.year - 60 * (1 - k) ** 3); if (k < 1) requestAnimationFrame(step); })(t0); }
 }
 const eraTal = s => { const t = cleanTitle(s.title), a = artistsOf(s.artist)[1] || s.artist; return L(`Era ${t}, de ${a}${s.year ? `, del ${s.year}` : ''}.`, `It was ${t}, by ${a}${s.year ? `, from ${s.year}` : ''}.`); };
@@ -2973,7 +3087,7 @@ async function ending() {
   else await entrega(r, G.teams.map((t, i) => ({ ...t, color: COLORS[i] })).sort((a, b) => b.pts - a.pts));
   if (G && R === r) { micOff(); mic(''); }
 }
-function leave() { if (G?.phone) difundir({ t: 'espera', msg: L('Partida terminada. Espera a la siguiente.', 'Game over. Wait for the next one.') }); $('teams').innerHTML = ''; clearTimeout(R?.tail); clearTimeout(R?.who); R?.clear?.(); G = R = null; document.body.dataset.phase = ''; micOff(); window.speechSynthesis?.cancel(); document.body.classList.remove('talk'); au.pause(); $('game').hidden = true; $('setup').hidden = false; tab('jugar'); drawSetup(); }
+function leave() { if (G?.phone) difundir({ t: 'espera', msg: L('Partida terminada. Espera a la siguiente.', 'Game over. Wait for the next one.') }); $('teams').innerHTML = ''; clearTimeout(R?.tail); clearTimeout(R?.who); R?.clear?.(); G = R = null; document.body.dataset.phase = document.body.dataset.tono = ''; micOff(); window.speechSynthesis?.cancel(); document.body.classList.remove('talk'); au.pause(); $('game').hidden = true; $('setup').hidden = false; tab('jugar'); drawSetup(); }
 $('quit').onclick = $('again').onclick = leave; $('next').onclick = next;
 $('ok').onclick = () => verdict(R, { titulo: 1, artista: 1, quien: 1 }[R.kind] ? speedPoints(R.sec) : R.kind === 'ano' ? 3 : 2); $('ko').onclick = () => verdict(R, 0);
 $('reveal').onclick = () => G.phone ? cerrar(R) : finish(R, L('Nadie la sabía.', 'Nobody knew it.'));
@@ -3189,8 +3303,8 @@ function recibir(con, m) {
   if (m.t === 'a') responder(p, m);
 }
 
-// Puntos: de 1000 al instante a 500 en el último segundo. En el año, menos cuanto más lejos.
-const puntosRapidez = (sec, parte = 1) => Math.round((1000 - 500 * Math.min(1, sec / SEGUNDOS)) * parte / 10) * 10;
+// Puntos: de 1000 al instante a 500 en el último segundo. El año va aparte (puntosAno): cuenta la cercanía.
+const puntosRapidez = sec => Math.round((1000 - 500 * Math.min(1, sec / SEGUNDOS)) / 10) * 10;
 async function responder(p, m) {
   const r = R; if (!G?.phone || r?.phase !== 'play' || m.n !== r.n) return;
   const sec = (performance.now() - r.t0) / 1000, texto = String(m.text || '').trim().slice(0, 120); if (!texto || sec > SEGUNDOS + .5) return;
@@ -3209,7 +3323,7 @@ async function responder(p, m) {
   if (c) { draw(); enviar(p, { t: 'mira' }); const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
     try { const v = await pedirArbitro(c, cfg.model, { kind: r.kind, song: r.song, ref: r.ref, variantes: [texto], escrito: true, idioma: cfg.idioma }, ctl.signal); aiOk(true); parte = v.resultado === 'correcta' ? 1 : 0; } catch (e) { aiOk(false, e); } clearTimeout(t); }
   a.busy = false; if (!live(r) || !['play', 'cierre'].includes(r.phase)) return;
-  if (parte) { a.pts = puntosRapidez(sec, parte); a.sec = sec; p.pts += a.pts; a.fin = true; }
+  if (parte) { a.pts = puntosRapidez(sec); a.sec = sec; p.pts += a.pts; a.fin = true; }
   else if (!libre || a.tries >= 3 || r.phase === 'cierre') a.fin = true;
   enviar(p, a.fin ? { t: 'v', ok: !!parte, pts: a.pts } : { t: 'otra', quedan: 3 - a.tries });
   draw(); if (r.phase === 'cierre' || todos(r)) cerrar(r);
@@ -3269,7 +3383,7 @@ function puntuarAnos(r) {
   const l = [...gente.values()].map(p => [p, r.resp.get(p.id)]).filter(([, a]) => a?.ano); if (!l.length) return;
   const dist = a => Math.abs(a.ano - r.song.year), min = Math.min(...l.map(([, a]) => dist(a)));
   // Quien más se acerca siempre se lleva algo, aunque nadie esté a menos de diez años.
-  for (const [p, a] of l) { a.pts = puntosRapidez(a.sec, parteAno(dist(a))) || 0; if (dist(a) === min) a.pts = Math.max(a.pts, 100); p.pts += a.pts; a.exacto = !dist(a); }
+  for (const [p, a] of l) { a.pts = puntosAno(dist(a), a.sec / SEGUNDOS); if (dist(a) === min) a.pts = Math.max(a.pts, 100); p.pts += a.pts; a.exacto = !dist(a); }
 }
 async function finMoviles(r) {
   if (r.kind === 'ano') puntuarAnos(r);
@@ -3339,7 +3453,7 @@ function dibujarMoviles(p) {
   for (const e of cajas.keys()) { e.mueve?.cancel(); e.mueve = null; } // Si llega otro adelanto a medias, se sigue desde donde se veía.
   // Se reutilizan las fichas para que el marcador se anime sin parpadear.
   const old = new Map([...box.children].map(e => [e.dataset.id, e])); if (box.firstElementChild?.dataset.b) { box.innerHTML = ''; old.clear(); }
-  l.forEach((g, i) => { let e = old.get(g.id); if (!e) { e = document.createElement('div'); e.className = 'player'; e.dataset.id = g.id; e.innerHTML = `<i class="dot"></i><b></b><span class="fue"></span><i class="cor">${CORONA}</i><i class="caca">${CACA}</i><span class="n"></span>`; } old.delete(g.id); e.style.setProperty('--c', g.color);
+  l.forEach((g, i) => { let e = old.get(g.id); if (!e) { e = document.createElement('div'); e.className = 'player'; e.dataset.id = g.id; e.innerHTML = `<i class="dot"></i><b></b><span class="fue"></span><i class="cor">${CORONA}</i><i class="caca">${CACA}</i><span class="n"></span>`; } old.delete(g.id); e.style.setProperty('--c', g.color); e.style.setProperty('--v', l[0].pts ? (g.pts / l[0].pts).toFixed(3) : 0);
     const a = R?.resp?.get(g.id), n = e.lastElementChild; e.children[1].textContent = g.name; if (n.textContent !== String(g.pts)) { n.textContent = g.pts; again(n, 'pop'); }
     e.classList.toggle('ok', !!a?.pts); e.classList.toggle('dicho', !!a?.ano && !a.pts && play); e.classList.toggle('ko', !!a?.fin && !a.pts && !(a.ano && play)); e.classList.toggle('busy', !!a?.busy); e.classList.toggle('off', !g.con);
     const s = insignias(g), f = e.children[2]; e.classList.toggle('rey', s.corona); e.classList.toggle('sucio', s.caca); if (f.dataset.n !== String(s.racha)) { f.dataset.n = s.racha; f.innerHTML = s.racha ? fuego(s.racha) : ''; if (s.racha) { f.title = L(`${s.racha} aciertos seguidos`, `${s.racha} in a row`); again(f, 'sube'); } } if (box.children[i] !== e) box.insertBefore(e, box.children[i] || null); });
