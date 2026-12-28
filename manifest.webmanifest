@@ -1,0 +1,17 @@
+{
+  "name": "Stop musical",
+  "short_name": "Stop musical",
+  "description": "Juego musical para jugar con amigos en la tele",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08110e",
+  "theme_color": "#08110e",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

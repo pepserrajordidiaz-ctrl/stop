@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Stop musical: tu mando</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08110e"><meta name="robots" content="noindex"><link rel="icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200..600&display=swap">
+<style>
+:root{color-scheme:dark;--c:#ffd9a0}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;overscroll-behavior:none;background:radial-gradient(circle at 90% 100%,#ff5a4d26,#ff5a4d00 300px),radial-gradient(circle at 0 60%,#4fd18b1a,#4fd18b00 260px),#08110e;color:#f6efe2;font:400 19px/1.4 Outfit,system-ui,sans-serif}
+main{min-height:100%;max-width:520px;margin:auto;padding:max(18px,env(safe-area-inset-top)) 20px 72px;display:grid;grid-template-rows:auto 1fr;gap:18px}
+header{display:flex;align-items:center;gap:12px;color:#a3afa6;font-size:17px}header img{width:44px;border-radius:12px}#who{color:var(--c);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tot{margin-left:auto;color:#f6efe2;white-space:nowrap}
+section{align-self:start;padding-top:4vh}h1{font-weight:200;font-size:42px;line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}p{margin:0 0 14px;color:#a3afa6}
+label{display:block;color:#a3afa6;font-size:16px;margin-top:16px}input{font:inherit;font-size:24px;width:100%;min-height:62px;border:1px solid #4a5d54;border-radius:16px;background:#101c18;color:#f6efe2;padding:10px 16px;margin-top:6px}input:focus{outline:0;border-color:var(--c)}
+button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14px;border:0;border-radius:99px;background:#f6efe2;color:#08110e;touch-action:manipulation}button:disabled{opacity:.4}button:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+#ops button{background:#101c18;color:#f6efe2;border:1px solid #4a5d54;border-radius:18px}#ops button.me{border-color:var(--c);color:var(--c)}
+#time{height:8px;border-radius:9px;background:#26362f;overflow:hidden;margin:0 0 20px}#time i{display:block;height:100%;background:var(--c);transform-origin:left}
+#fb{min-height:1.5em;margin-top:14px;color:var(--c)}.pts{font-weight:200;font-size:76px;line-height:1;color:var(--c);margin:0 0 14px}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}section{animation:in .3s both}@media(prefers-reduced-motion:reduce){section{animation:none}}
+/* Móviles bajitos: la pregunta más pequeña, para que las opciones quepan sin desplazar */
+@media(max-height:680px){#q{font-size:26px}}
+</style></head><body><main>
+<header><img src="icono-192.png" alt=""><span id="who">Stop musical</span><span id="tot"></span></header>
+<section id="join"><h1>¿Quién eres?</h1><form id="fj"><label>Tu nombre<input id="name" maxlength="16" autocomplete="given-name" required></label><label id="lc" hidden>Código de la tele<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off"></label><button id="go">Entrar</button></form><p id="jm" role="status" style="margin-top:14px"></p></section>
+<section id="wait" hidden><p id="wp" class="pts" hidden></p><h1 id="wh"></h1><p id="wt" role="status"></p></section>
+<section id="ask" hidden><div id="time"><i></i></div><h1 id="q"></h1><form id="fa"><input id="a" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Tu respuesta" maxlength="120"><button id="send">Responder</button></form><div id="ops"></div><p id="fb" role="status"></p></section>
+</main><script>/*SALA*/</script><script src="peerjs.js"></script><script>
+{ const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k); } catch {} }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const params = new URLSearchParams(location.search), prueba = window.SALA || params.has('prueba'), id = !prueba && get('quien') || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); if (!prueba) set('quien', id);
+  let sala = (window.SALA || params.get('sala') || '').toUpperCase(), peer = null, con = null, dentro = false, fuera = false, n = 0, fin = 0, seg = 30, listo = false, retry = 0, lost = 0, ws = null, saluda = null;
+  $('lc').hidden = !!sala; $('name').value = !prueba && get('nombre') || '';
+  const ver = s => { for (const x of ['join', 'wait', 'ask']) $(x).hidden = x !== s; }, espera = (h, t = '', p = '') => { ver('wait'); $('wh').textContent = h; $('wt').textContent = t; $('wp').textContent = p; $('wp').hidden = !p; };
+  // Si el móvil se bloquea o cambia de red, vuelve a entrar solo y conserva sus puntos.
+  // Primero por el servidor de la web; si no va, conexión directa con la tele. Alterna hasta que una funcione.
+  // GitHub solo guarda archivos: con la web allí, el servidor es el de Netlify.
+  const RELE = location.hostname.endsWith('.github.io') ? 'wss://stop-musical-nadal.netlify.app' : location.origin.replace(/^http/, 'ws');
+  const soloDirecto = !!window.SALA || !!window.SIN_NUBE; let turno = 0, visto = 0;
+  function conectar() {
+    clearTimeout(retry); if (fuera) return; const yo = ++turno, directo = soloDirecto || lost % 2 === 1, mio = () => yo === turno && !fuera; con = null;
+    try { ws?.close(); } catch {} ws = null; try { peer?.destroy(); } catch {} peer = null;
+    const otra = msg => { if (!mio()) return; turno++; lost++; if (dentro) espera('Se ha cortado', 'Reconectando…'); else if (msg && lost > 1) $('jm').textContent = msg; $('go').disabled = false; clearTimeout(retry); retry = setTimeout(conectar, lost < 3 ? 200 : Math.min(800 * lost, 5000)); };
+    const guard = setTimeout(() => { if (mio() && !visto) otra('No conecto con la tele. Sigo intentándolo; si no entra, prueba con los datos del móvil.'); }, 9000); visto = 0;
+    const hola = () => { try { con?.send({ t: 'hola', id, name: $('name').value.trim() }); } catch {} }; saluda = hola;
+    const dato = m => { if (!mio()) return; if (m.t === '_hola') return hola(); if (m.t === '_sin') { if (dentro) { listo = false; $('send').disabled = $('a').disabled = false; $('fb').textContent = 'La tele se está reconectando. Envíalo otra vez.'; } return; } visto = Date.now(); clearTimeout(guard); if (m.t === 'dentro') lost = 0; llega(m); };
+    if (!directo) {
+      const w = ws = new WebSocket(`${RELE}/api/sala?sala=${encodeURIComponent(sala)}`);
+      w.onopen = () => { if (mio()) con = { get open() { return w.readyState === 1; }, send: m => w.send(JSON.stringify(m)) }; };
+      w.onmessage = e => { try { dato(JSON.parse(e.data)); } catch {} };
+      w.onclose = e => { clearTimeout(guard); otra(e.code === 4004 ? 'No encuentro esa sala. ¿Está el juego abierto en la tele?' : 'No hay conexión. Sigo intentándolo.'); };
+      return;
+    }
+    const p = peer = new Peer(window.PEER_OPTS || {});
+    p.on('open', () => { if (!mio()) return; const c = con = p.connect('stopmusical-' + sala, { reliable: true });
+      c.on('open', hola); c.on('data', dato); c.on('close', () => otra('')); });
+    p.on('error', e => { clearTimeout(guard); otra(e.type === 'peer-unavailable' ? 'No encuentro esa sala. ¿Está el juego abierto en la tele?' : 'No hay conexión. Sigo intentándolo.'); });
+  }
+  function llega(m) {
+    if (m.t === 'dentro') { dentro = true; $('who').textContent = m.name; document.documentElement.style.setProperty('--c', m.color); navigator.wakeLock?.request('screen').catch(() => {}); }
+    else if (m.t === 'llena') { fuera = true; ver('join'); $('jm').textContent = 'La sala está llena.'; }
+    else if (m.t === 'fuera') { fuera = true; dentro = false; ver('join'); $('jm').textContent = 'Has salido de la partida. Puedes volver a entrar.'; $('go').disabled = false; }
+    else if (m.t === 'espera') espera('¡Estás dentro!', m.msg || 'Mira la tele. Las preguntas saldrán aquí.');
+    else if (m.t === 'lee') espera(m.q, 'Prepárate…');
+    else if (m.t === 'q') pregunta(m);
+    else if (m.t === 'mira') $('fb').textContent = 'El árbitro la está mirando…';
+    else if (m.t === 'otra') { listo = false; $('send').disabled = $('a').disabled = false; $('fb').textContent = m.msg || `No es eso. Te ${m.quedan === 1 ? 'queda 1 intento' : `quedan ${m.quedan} intentos`}.`; $('a').select(); $('a').focus(); navigator.vibrate?.(60); }
+    else if (m.t === 'v') { $('a').blur(); if (m.ano) return espera(`Has dicho ${m.ano}`, 'Veremos quién se acerca más.'); espera(m.ok ? '¡Correcto!' : 'No era eso', 'Espera a los demás.', m.ok ? '+' + m.pts : ''); navigator.vibrate?.(m.ok ? [40, 40, 90] : 160); }
+    else if (m.t === 'r') { $('a').blur(); $('tot').textContent = m.total + ' puntos'; espera(m.exacto ? '¡Exacto!' : m.ano && m.ok ? '¡Te has acercado!' : m.ok ? '¡Bien!' : 'Esta vez no', `${m.ano ? `Has dicho ${m.ano}. ` : ''}Era ${m.sol}. Vas en la posición ${m.pos} de ${m.de}.`, m.ok ? '+' + m.pts : ''); }
+    else if (m.t === 'fin') { $('tot').textContent = m.total + ' puntos'; espera(m.pos === 1 && m.total ? '¡Has ganado!' : `Has quedado en la posición ${m.pos}`, `${m.total} puntos entre ${m.de} ${m.de === 1 ? 'jugador' : 'jugadores'}.`, m.pos + 'º'); }
+  }
+  function pregunta(m) {
+    if (m.hecho && m.ano) return espera(`Has dicho ${m.ano}`, 'Veremos quién se acerca más.');
+    if (m.hecho) return espera(m.pts ? '¡Correcto!' : 'No era eso', 'Espera a los demás.', m.pts ? '+' + m.pts : '');
+    const previo = m.n === n && !$('ask').hidden && !listo ? $('a').value : ''; ver('ask'); n = m.n; seg = m.segundos; fin = performance.now() + m.quedan * 1000; listo = false; $('q').textContent = m.q; $('fb').textContent = '';
+    $('fa').hidden = !!m.opciones; $('ops').replaceChildren(...(m.opciones || []).map(o => { const b = document.createElement('button'); b.textContent = o; b.onclick = () => { if (listo) return; b.className = 'me'; for (const x of $('ops').children) x.disabled = true; manda(o); }; return b; }));
+    $('a').value = previo; $('a').disabled = $('send').disabled = false; $('a').inputMode = m.kind === 'ano' ? 'numeric' : 'text'; $('a').placeholder = { titulo: 'Título', artista: 'Artista', ano: 'Año' }[m.kind] || ''; if (!m.opciones) $('a').focus(); tic();
+  }
+  function tic() { if ($('ask').hidden) return; const q = Math.max(0, (fin - performance.now()) / 1000); $('time').firstChild.style.transform = `scaleX(${q / seg})`; if (!q) { $('send').disabled = $('a').disabled = true; if (!listo) $('fb').textContent = '¡Tiempo!'; return; } requestAnimationFrame(tic); }
+  function manda(text) { if (listo || !con?.open) return void ($('fb').textContent = 'Sin conexión, reconectando…'); listo = true; $('send').disabled = true; $('fb').textContent = 'Enviado'; con.send({ t: 'a', n, text }); }
+  $('fa').onsubmit = e => { e.preventDefault(); const v = $('a').value.trim(); if (v) manda(v); };
+  $('fj').onsubmit = e => { e.preventDefault(); const nm = $('name').value.trim(); if (!sala) sala = $('code').value.trim().toUpperCase(); if (!nm || !sala) return; if (!prueba) set('nombre', nm); fuera = false; $('go').disabled = true; $('jm').textContent = 'Entrando…'; conectar(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && dentro && !fuera) { navigator.wakeLock?.request('screen').catch(() => {}); if (!con?.open) return conectar(); const t0 = Date.now(), k = turno; saluda?.(); setTimeout(() => { if (k === turno && visto < t0) conectar(); }, 3000); } }); }
+</script></body></html>
