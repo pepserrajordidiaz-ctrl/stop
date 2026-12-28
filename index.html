@@ -1621,7 +1621,7 @@ $('start').onclick = async () => {
   $('setup').hidden = true; $('game').hidden = false; $('card').hidden = true; $('heard').textContent = ''; mic(micOk ? '' : cfg.voice ? 'Este navegador no escucha: jugad con los botones' : 'Micro apagado'); draw();
   const r = R; G.next = fetchNext();
   if (micOk) { listen(() => {}); await wait(600); if (!live(r)) return; }
-  await say(`¡Feliz Navidad! Juegan ${G.teams.map(t => t.name).join(', ')}. Gritad ${cfg.kw} y vuestro equipo.`, '¡Feliz Navidad y a jugar!');
+  await say(`Juegan ${G.teams.map(t => t.name).join(', ')}. Gritad ${cfg.kw} y vuestro equipo.`, '¡A jugar!');
   if (live(r)) round();
 };
 async function round() {
@@ -1921,7 +1921,7 @@ function empezarMoviles() {
   G = { phone: true, teams: [], deck: buildDeck(players()), total: 0, n: 0, past: [], bag: [] }; G.total = Math.min(+cfg.rounds, G.deck.length);
   const r = R = { phase: 'intro', out: new Set() };
   $('setup').hidden = true; $('game').hidden = false; $('card').hidden = true; $('heard').textContent = $('hint').textContent = ''; mic(''); draw(); difundir({ t: 'espera', msg: '¡Empezamos! Mira la tele.' }); G.next = fetchNext();
-  say('¡Feliz Navidad! Tenéis treinta segundos por canción. Cuanto más rápido, más puntos.', '¡Feliz Navidad y a jugar!').then(() => live(r) && round());
+  say('Tenéis treinta segundos por canción. Cuanto más rápido, más puntos.', '¡A jugar!').then(() => live(r) && round());
 }
 async function rondaMoviles(r) {
   for (const p of gente.values()) p.alReves = Math.random() < .5;
