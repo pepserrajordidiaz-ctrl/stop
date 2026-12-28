@@ -3203,10 +3203,11 @@ async function finalMoviles() {
 }
 function dibujarMoviles(p) {
   const play = p === 'play' || p === 'cierre';
-  // Mientras suena la canción nadie cambia de sitio: los adelantos se ven todos juntos al dar la respuesta.
-  const box = $('teams'), sitio = new Map([...box.children].map((e, i) => [e.dataset.id, i])), fijo = play || p === 'lee' || p === 'load';
-  const l = [...gente.values()].sort((a, b) => fijo ? (sitio.get(a.id) ?? 99) - (sitio.get(b.id) ?? 99) : b.pts - a.pts || (sitio.get(a.id) ?? 99) - (sitio.get(b.id) ?? 99));
+  // Los adelantos se ven en directo, en cuanto alguien acierta; la corona y la caca no cambian de dueño hasta que acaba la canción (repartir).
+  const box = $('teams'), sitio = new Map([...box.children].map((e, i) => [e.dataset.id, i]));
+  const l = [...gente.values()].sort((a, b) => b.pts - a.pts || (sitio.get(a.id) ?? 99) - (sitio.get(b.id) ?? 99));
   const cajas = new Map([...box.children].map(e => [e, e.getBoundingClientRect()])), reyVieja = box.querySelector('.rey'), deCorona = reyVieja?.querySelector('.cor').getBoundingClientRect();
+  for (const e of cajas.keys()) { e.mueve?.cancel(); e.mueve = null; } // Si llega otro adelanto a medias, se sigue desde donde se veía.
   // Se reutilizan las fichas para que el marcador se anime sin parpadear.
   const old = new Map([...box.children].map(e => [e.dataset.id, e])); if (box.firstElementChild?.dataset.b) { box.innerHTML = ''; old.clear(); }
   l.forEach((g, i) => { let e = old.get(g.id); if (!e) { e = document.createElement('div'); e.className = 'player'; e.dataset.id = g.id; e.innerHTML = `<i class="dot"></i><b></b><span class="fue"></span><i class="cor">${CORONA}</i><i class="caca">${CACA}</i><span class="n"></span>`; } old.delete(g.id); e.style.setProperty('--c', g.color);
@@ -3217,7 +3218,8 @@ function dibujarMoviles(p) {
   const rey = box.querySelector('.rey'); if (rey && rey !== reyVieja) { vuelaCorona(deCorona, rey); if (reyVieja?.isConnected) again(reyVieja, 'triste'); }
   if (!sinMovimiento()) for (const [e, a] of cajas) { if (!e.isConnected) continue; const b = e.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top; if (a.width && (Math.abs(x) > 2 || Math.abs(y) > 2)) {
     // Quien le quita el primer puesto a otro pasa por encima, en grande.
-    const sube = e === rey && rey !== reyVieja && reyVieja; e.animate(sube ? [{ transform: `translate(${x}px,${y}px)`, zIndex: 5 }, { transform: `translate(${x}px,${y - 26}px) scale(1.16)`, zIndex: 5, offset: .3 }, { transform: 'translate(0,-26px) scale(1.16)', zIndex: 5, offset: .75 }, { transform: 'none', zIndex: 5 }] : [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: sube ? 1500 : 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); } }
+    const sube = e === rey && rey !== reyVieja && reyVieja; const adelanta = l.findIndex(g => g.id === e.dataset.id) < sitio.get(e.dataset.id);
+    e.mueve = e.animate(sube ? [{ transform: `translate(${x}px,${y}px)`, zIndex: 5 }, { transform: `translate(${x}px,${y - 26}px) scale(1.16)`, zIndex: 5, offset: .3 }, { transform: 'translate(0,-26px) scale(1.16)', zIndex: 5, offset: .75 }, { transform: 'none', zIndex: 5 }] : adelanta ? [{ transform: `translate(${x}px,${y}px)`, zIndex: 4 }, { transform: `translate(${x / 2}px,${y / 2}px) scale(1.08)`, zIndex: 4, offset: .4 }, { transform: 'none', zIndex: 4 }] : [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: sube ? 1500 : 900, easing: 'cubic-bezier(.2,.8,.2,1)' }); } }
   $('eq').hidden = !play; $('clock').hidden = !play; $('bar').hidden = true; $('podium').hidden = p !== 'end';
   $('clock').style.setProperty('--c', 'var(--gold)'); $('clock').style.setProperty('--t', SEGUNDOS + 's');
   $('typed').hidden = $('ok').hidden = $('ko').hidden = true; $('reveal').hidden = p !== 'play'; $('reveal').textContent = L('Terminar ya', 'End now'); $('next').hidden = p !== 'done'; $('again').hidden = p !== 'end';
