@@ -1777,7 +1777,7 @@ $('ktest').onclick = async () => {
 };
 // ---------- Modo móviles: cada jugador responde desde su teléfono ----------
 // Los móviles hablan con la tele por un servidor (/api/sala), que funciona en cualquier red. La web está en GitHub, que solo guarda archivos: el servidor sigue en Netlify.
-// Si no está disponible, se conectan directamente (WebRTC); PeerJS solo los presenta entre sí.
+// Si no está disponible: por un servicio público de mensajes, cifrado (reserva.js), o directamente (WebRTC; PeerJS solo los presenta entre sí).
 // Abierto como archivo en el ordenador también vale: los móviles entran por la web publicada, que pone el mando y el servidor.
 const WEB = 'https://pepserrajordidiaz-ctrl.github.io/stop/', SERVIDOR = 'https://stop-musical-nadal.netlify.app/';
 const BASE = /^http/.test(location.protocol) ? location.href.split(/[?#]/)[0] : WEB, RELE = new URL(BASE).hostname.endsWith('.github.io') ? SERVIDOR : BASE;
@@ -1807,7 +1807,7 @@ function abrirNube(code, clave, ocupada) {
   ws.onclose = e => {
     if (nube !== ws) return; nubeOk = false; cortar(); pintarGente();
     if (e.code === 4003) return ocupada();
-    if (e.code === 4000) return void ($('roomMsg').textContent = 'El juego está abierto en otra pestaña. Deja abierta solo una y recarga.');
+    if (e.code === 4000) { for (const p of pubs) p.close(); pubs = []; } if (e.code === 4000) return void ($('roomMsg').textContent = 'El juego está abierto en otra pestaña. Deja abierta solo una y recarga.');
     setTimeout(() => nube === ws && abrirNube(code, clave, ocupada), vivo ? 500 : 5000);
   };
 }
@@ -1819,13 +1819,21 @@ setInterval(() => {
 }, 60000);
 for (const ev of ['pointermove', 'pointerdown', 'keydown']) addEventListener(ev, () => { if (!nube) despertar?.(); });
 
+// La tele escucha también en los servicios de reserva: así el móvil que no pueda usar el servidor la encuentra allí.
+let pubs = [];
+function abrirReserva(code) {
+  for (const p of pubs) p.close(); pubs = []; if (!window.Reserva || window.SIN_RESERVA) return;
+  const sale = con => { for (const g of gente.values()) if (g.con === con) g.con = null; pintarGente(); };
+  pubs = Reserva.URLS.map(url => Reserva.tele(url, code, { listo: () => { if (code === sala && $('code').textContent !== code) pintarSala(); }, sale, llega: (con, m) => { if (code !== sala) return; if (!nube) despertar?.(); recibir(con, m); } }));
+}
+
 async function abrirSala() {
   if (peer) return;
-  try { await Promise.all([window.Peer || lib('peerjs.js'), window.qrcode || lib('qr.js')]); } catch { return void ($('roomMsg').textContent = 'No se ha podido preparar la sala. Recarga la página.'); }
+  try { await Promise.all([window.Peer || lib('peerjs.js'), window.qrcode || lib('qr.js'), window.Reserva || lib('reserva.js').catch(() => {})]); } catch { return void ($('roomMsg').textContent = 'No se ha podido preparar la sala. Recarga la página.'); }
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let vieja = '', clave = ''; try { vieja = sessionStorage.getItem('sala') || ''; clave = sessionStorage.getItem('clave') || ''; } catch {}
   if (!clave) { clave = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.setItem('clave', clave); } catch {} }
   const probar = code => {
-    sala = code; despertar = () => abrirNube(code, clave, () => { peer?.destroy(); nueva(); }); despertar(); directa(code);
+    sala = code; despertar = () => abrirNube(code, clave, () => { peer?.destroy(); nueva(); }); despertar(); abrirReserva(code); directa(code);
   };
   const directa = code => {
     if (code !== sala) return; const p = peer = new Peer('stopmusical-' + code, window.PEER_OPTS || {});

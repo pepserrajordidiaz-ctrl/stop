@@ -21,25 +21,29 @@ button{font:500 22px Outfit,sans-serif;width:100%;min-height:64px;margin-top:14p
 <section id="join"><h1>¿Quién eres?</h1><form id="fj"><label>Tu nombre<input id="name" maxlength="16" autocomplete="given-name" required></label><label id="lc" hidden>Código de la tele<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off"></label><button id="go">Entrar</button></form><p id="jm" role="status" style="margin-top:14px"></p></section>
 <section id="wait" hidden><p id="wp" class="pts" hidden></p><h1 id="wh"></h1><p id="wt" role="status"></p></section>
 <section id="ask" hidden><div id="time"><i></i></div><h1 id="q"></h1><form id="fa"><input id="a" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Tu respuesta" maxlength="120"><button id="send">Responder</button></form><div id="ops"></div><p id="fb" role="status"></p></section>
-</main><script>/*SALA*/</script><script src="peerjs.js"></script><script>
+</main><script>/*SALA*/</script><script src="peerjs.js"></script><script src="reserva.js"></script><script>
 { const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k); } catch {} }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const params = new URLSearchParams(location.search), prueba = window.SALA || params.has('prueba'), id = !prueba && get('quien') || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); if (!prueba) set('quien', id);
-  let sala = (window.SALA || params.get('sala') || '').toUpperCase(), peer = null, con = null, dentro = false, fuera = false, n = 0, fin = 0, seg = 30, listo = false, retry = 0, lost = 0, ws = null, saluda = null;
+  let sala = (window.SALA || params.get('sala') || '').toUpperCase(), peer = null, con = null, pub = null, dentro = false, fuera = false, n = 0, fin = 0, seg = 30, listo = false, retry = 0, lost = 0, ws = null, saluda = null;
   $('lc').hidden = !!sala; $('name').value = !prueba && get('nombre') || '';
   const ver = s => { for (const x of ['join', 'wait', 'ask']) $(x).hidden = x !== s; }, espera = (h, t = '', p = '') => { ver('wait'); $('wh').textContent = h; $('wt').textContent = t; $('wp').textContent = p; $('wp').hidden = !p; };
   // Si el móvil se bloquea o cambia de red, vuelve a entrar solo y conserva sus puntos.
-  // Primero por el servidor de la web; si no va, conexión directa con la tele. Alterna hasta que una funcione.
+  // Primero por el servidor; si no va, por un servicio público de reserva (cifrado) o directamente con la tele. Alterna hasta que una funcione.
   // GitHub solo guarda archivos: con la web allí, el servidor es el de Netlify.
   const RELE = location.hostname.endsWith('.github.io') ? 'wss://stop-musical-nadal.netlify.app' : location.origin.replace(/^http/, 'ws');
   const soloDirecto = !!window.SALA || !!window.SIN_NUBE; let turno = 0, visto = 0;
   function conectar() {
-    clearTimeout(retry); if (fuera) return; const yo = ++turno, directo = soloDirecto || lost % 2 === 1, mio = () => yo === turno && !fuera; con = null;
-    try { ws?.close(); } catch {} ws = null; try { peer?.destroy(); } catch {} peer = null;
+    clearTimeout(retry); if (fuera) return; const yo = ++turno, vias = soloDirecto ? ['directa'] : window.Reserva && !window.SIN_RESERVA ? ['servidor', 0, 'directa', 1] : ['servidor', 'directa'], via = vias[lost % vias.length], mio = () => yo === turno && !fuera; con = null;
+    try { ws?.close(); } catch {} ws = null; try { pub?.close(); } catch {} pub = null; try { peer?.destroy(); } catch {} peer = null;
     const otra = msg => { if (!mio()) return; turno++; lost++; if (dentro) espera('Se ha cortado', 'Reconectando…'); else if (msg && lost > 1) $('jm').textContent = msg; $('go').disabled = false; clearTimeout(retry); retry = setTimeout(conectar, lost < 3 ? 200 : Math.min(800 * lost, 5000)); };
-    const guard = setTimeout(() => { if (mio() && !visto) otra('No conecto con la tele. Sigo intentándolo; si no entra, prueba con los datos del móvil.'); }, 9000); visto = 0;
+    const guard = setTimeout(() => { if (mio() && !visto) otra('No conecto con la tele. Sigo intentándolo; si no entra, prueba con los datos del móvil.'); }, typeof via === 'number' ? 6000 : 9000); visto = 0;
     const hola = () => { try { con?.send({ t: 'hola', id, name: $('name').value.trim() }); } catch {} }; saluda = hola;
     const dato = m => { if (!mio()) return; if (m.t === '_hola') return hola(); if (m.t === '_sin') { if (dentro) { listo = false; $('send').disabled = $('a').disabled = false; $('fb').textContent = 'La tele se está reconectando. Envíalo otra vez.'; } return; } visto = Date.now(); clearTimeout(guard); if (m.t === 'dentro') lost = 0; llega(m); };
-    if (!directo) {
+    if (typeof via === 'number') {
+      const c = pub = Reserva.movil(Reserva.URLS[via % Reserva.URLS.length], sala, { listo: () => { if (mio()) { con = c; hola(); } }, llega: dato, cierra: () => { clearTimeout(guard); otra('No hay conexión. Sigo intentándolo.'); } });
+      return;
+    }
+    if (via === 'servidor') {
       const w = ws = new WebSocket(`${RELE}/api/sala?sala=${encodeURIComponent(sala)}`);
       w.onopen = () => { if (mio()) con = { get open() { return w.readyState === 1; }, send: m => w.send(JSON.stringify(m)) }; };
       w.onmessage = e => { try { dato(JSON.parse(e.data)); } catch {} };
